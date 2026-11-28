@@ -398,11 +398,17 @@ All apps read the single **root `.env`** (see `.env.example`). The web app valid
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_FROM`     | web, worker     | Outgoing mail.                                                                                    |
 | `AI_SERVICE_URL`                            | web, worker     | Use `127.0.0.1`, not `localhost`: Node resolves `localhost` to `::1` and uvicorn listens on IPv4. |
 | `AI_SERVICE_SECRET`                         | web, worker, ai | Shared secret sent as `x-internal-secret`.                                                        |
-| `ANTHROPIC_API_KEY`                         | ai              | Claude API key.                                                                                   |
+| `AI_PROVIDER`                               | ai              | `anthropic` (default) or `gemini`.                                                                |
+| `ANTHROPIC_API_KEY`                         | ai              | Claude API key, used when `AI_PROVIDER=anthropic`.                                                |
+| `GEMINI_API_KEY`                            | ai              | Gemini API key, used when `AI_PROVIDER=gemini`.                                                   |
 | `AI_MODE`                                   | ai              | `live` or `fake` (deterministic fixtures, no key needed).                                         |
-| `AI_MODEL`                                  | ai              | Model id (default `claude-opus-5-5`).                                                             |
+| `AI_MODEL`                                  | ai              | Anthropic model id (default `claude-opus-5-5`).                                                   |
+| `GEMINI_MODEL`                              | ai              | Gemini model id (default `gemini-3.5-flash-lite`, with a free tier).                              |
 | `DISABLE_RATE_LIMIT`                        | web             | `1` disables per-user and auth rate limits (tests).                                               |
 | `WORKER_HEALTH_PORT`                        | worker          | Liveness port (default `8001`).                                                                   |
+
+To use Gemini, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` in the root `.env`. The default model is
+`gemini-3.5-flash-lite`; free-tier quotas vary by project and model.
 
 ## Scripts
 
