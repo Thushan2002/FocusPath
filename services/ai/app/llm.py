@@ -1,10 +1,13 @@
-"""LLM access. `AnthropicLLM` calls Claude with structured outputs (`messages.parse` + Pydantic);
-`FakeLLM` returns deterministic fixtures for local dev and E2E tests."""
+"""LLM access for Anthropic and Gemini, plus deterministic fixtures for local dev and E2E tests."""
 
 import logging
 from typing import Any, Literal, Protocol, TypeVar
 
 import anthropic
+import httpx2
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from pydantic import BaseModel, ValidationError
 
 from . import fakes
@@ -91,6 +94,69 @@ class AnthropicLLM:
         return response.parsed_output
 
 
+class GeminiLLM:
+    def __init__(self, settings: Settings) -> None:
+        self.model = settings.gemini_model
+        self._client = genai.Client(api_key=settings.gemini_api_key or None)
+
+    async def generate(
+        self,
+        *,
+        task: str,
+        system: str,
+        prompt: str,
+        output: type[T],
+        effort: Effort,
+        max_tokens: int,
+        context: BaseModel,
+    ) -> T:
+        try:
+            response = await self._client.aio.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=genai_types.GenerateContentConfig(
+                    system_instruction=system,
+                    max_output_tokens=max_tokens,
+                    response_mime_type="application/json",
+                    response_json_schema=output.model_json_schema(),
+                ),
+            )
+        except genai_errors.APIError as e:
+            code = e.code
+            retryable = code in (408, 429) or code >= 500
+            message = "rate limited" if code == 429 else f"API error {code}" if code else "API request failed"
+            raise LLMError(f"{task}: Gemini {message}", retryable=retryable) from e
+        except genai_errors.UnknownApiResponseError as e:
+            raise LLMError(f"{task}: invalid Gemini API response", retryable=True) from e
+        except (httpx2.TimeoutException, httpx2.ConnectError) as e:
+            raise LLMError(f"{task}: Gemini connection error", retryable=True) from e
+
+        feedback = response.prompt_feedback
+        if feedback and feedback.block_reason:
+            raise LLMError(f"{task}: request declined", retryable=False)
+        if response.candidates and response.candidates[0].finish_reason in (
+            genai_types.FinishReason.SAFETY,
+            genai_types.FinishReason.PROHIBITED_CONTENT,
+        ):
+            raise LLMError(f"{task}: request declined", retryable=False)
+
+        try:
+            text = response.text
+        except ValueError as e:
+            raise LLMError(f"{task}: no structured output", retryable=True) from e
+        if not text:
+            raise LLMError(f"{task}: no structured output", retryable=True)
+        try:
+            parsed = output.model_validate_json(text)
+        except ValidationError as e:
+            raise LLMError(f"{task}: output failed validation: {e}", retryable=True) from e
+
+        usage = response.usage_metadata
+        if usage:
+            log.info("llm %s ok in=%s out=%s", task, usage.prompt_token_count, usage.candidates_token_count)
+        return parsed
+
+
 class FakeLLM:
     model = "fake"
 
@@ -109,4 +175,8 @@ class FakeLLM:
 
 
 def build_llm(settings: Settings) -> LLM:
-    return FakeLLM() if settings.ai_mode == "fake" else AnthropicLLM(settings)
+    if settings.ai_mode == "fake":
+        return FakeLLM()
+    if settings.ai_provider == "gemini":
+        return GeminiLLM(settings)
+    return AnthropicLLM(settings)
