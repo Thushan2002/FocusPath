@@ -28,6 +28,8 @@ Design principles:
 - Fit the learner's real time budget (daily minutes × target months). Fewer, deeper concepts beat breadth.
 - Order concepts so every prerequisite appears earlier. Prerequisites reference concept keys.
 - Each module ends in a concrete milestone the learner builds or demonstrates.
+- Keep module estWeeks between 1 and 12, concept estMinutes between 15 and 1200, and task minutes
+  between 5 and 180.
 - Each concept has 3–6 subtopics and 3–6 task templates. Every concept needs a "learn" task, an
   "assessment" task, and a "coding" (or "mini_project") task; add an "explain" task where it helps.
   Task titles are specific actions ("Solve 3 coding exercises on return values"), not vague verbs.

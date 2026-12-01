@@ -1,4 +1,4 @@
-import { Queue, Worker } from "bullmq";
+import { Queue, UnrecoverableError, Worker } from "bullmq";
 import type { Redis } from "ioredis";
 import type { Database } from "@focuspath/db";
 import { markRoadmapFailed } from "@focuspath/db/roadmap";
@@ -22,7 +22,17 @@ export interface Closable {
   close(): Promise<void>;
 }
 
-/** Roadmap generation: retried by BullMQ; marked failed only after the last attempt. */
+export function isFinalRoadmapFailure(
+  job: { attemptsMade: number; opts: { attempts?: number } } | undefined,
+  error: Error,
+): boolean {
+  return Boolean(
+    job &&
+      (error instanceof UnrecoverableError || job.attemptsMade >= (job.opts.attempts ?? 1)),
+  );
+}
+
+/** Roadmap generation: retries recoverable errors and marks terminal failures. */
 export function startRoadmapWorker(deps: JobDeps, cfg: WorkerConfig) {
   const worker = new Worker<RoadmapJob>(
     QUEUES.roadmap,
@@ -34,7 +44,7 @@ export function startRoadmapWorker(deps: JobDeps, cfg: WorkerConfig) {
   );
   worker.on("failed", async (job, err) => {
     console.error(`roadmap job ${job?.id} failed (attempt ${job?.attemptsMade}):`, err.message);
-    if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) {
+    if (job && isFinalRoadmapFailure(job, err)) {
       await markRoadmapFailed(deps.db, job.data.roadmapId, err.message);
     }
   });

@@ -17,6 +17,28 @@ log = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
+_GEMINI_SCHEMA_CONSTRAINTS = {
+    "maxItems",
+    "minItems",
+    "pattern",
+}
+
+
+def _gemini_response_schema(model: type[BaseModel]) -> dict[str, Any]:
+    def simplify(value: Any) -> None:
+        if isinstance(value, dict):
+            for key in list(value):
+                if key in _GEMINI_SCHEMA_CONSTRAINTS:
+                    del value[key]
+                else:
+                    simplify(value[key])
+        elif isinstance(value, list):
+            for child in value:
+                simplify(child)
+
+    schema = model.model_json_schema()
+    simplify(schema)
+    return schema
 
 
 class LLMError(Exception):
@@ -118,7 +140,7 @@ class GeminiLLM:
                     system_instruction=system,
                     max_output_tokens=max_tokens,
                     response_mime_type="application/json",
-                    response_json_schema=output.model_json_schema(),
+                    response_json_schema=_gemini_response_schema(output),
                 ),
             )
         except genai_errors.APIError as e:
