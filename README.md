@@ -152,13 +152,15 @@ focuspath/
 │   │       │   ├── auth/            Better Auth browser client
 │   │       │   ├── pyodide/         CodeRunner interface + PythonRunner implementation
 │   │       │   ├── utils/           cn, password-strength, safe-redirect (+ tests)
-│   │       │   └── logger.ts        Structured logger (JSON in production)
+│   │       │   └── logging/         clientLogger (pino browser build) for client components
 │   │       ├── server/              Server-only code (every module imports "server-only")
 │   │       │   ├── auth/            Better Auth instance, session helpers (requireUser…)
 │   │       │   ├── dal/             Data-access layer (one module per responsibility)
 │   │       │   ├── http/            route() wrapper, errorResponse, parseBody, rateLimit, uuidParam
 │   │       │   ├── infra/           db, redis, queue, ai, mailer, rate-limiter (singletons)
+│   │       │   ├── logging/         pino: root logger, request logger, error logger, module loggers
 │   │       │   └── pages/           loadByIdOr404 for server pages
+│   │       ├── instrumentation.ts   Startup log + onRequestError → error logger
 │   │       └── proxy.ts             Optimistic auth redirect
 │   └── worker/
 │       └── src/
@@ -188,6 +190,19 @@ focuspath/
 ├── docker-compose.yml               Postgres, Redis, Mailpit
 └── turbo.json                       Task graph (build, dev, lint, typecheck, test)
 ```
+
+## Logging (web)
+
+The web app logs with [pino](https://getpino.io) from `src/server/logging/`. Production output is one JSON line per entry; development output goes through `pino-pretty`. Set the level with `LOG_LEVEL` (default `info` in production, `debug` in development, `silent` in tests).
+
+| Logger          | `module`                                      | What it records                                                                                                      |
+| --------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `requestLogger` | `http`                                        | One access-log line per API request: method, path, status, `durationMs`. 5xx → error, 4xx → warn.                    |
+| `errorLogger`   | `error`                                       | Unexpected errors from route handlers (`logError`) and from rendering via `instrumentation.ts#onRequestError`.       |
+| Module loggers  | `auth`, `dal`, `ai`, `mail`, `queue`, `redis` | Better Auth internals, background DAL failures, AI-service failures, email delivery, job enqueues, Redis connection. |
+| `clientLogger`  | —                                             | Browser-side (`src/lib/logging/`), used by error boundaries.                                                         |
+
+Every API request gets a request id (an incoming `x-request-id` is reused, otherwise one is generated). It is returned in the `x-request-id` response header and added to **every** log line written while handling the request, together with `userId`, via `AsyncLocalStorage`. Passwords, tokens, secrets, cookies and authorization headers are redacted. Use `createLogger("<module>")` for a new subsystem, and never `console.*`.
 
 ## Web app architecture (layers)
 

@@ -3,9 +3,9 @@ import { and, asc, eq, inArray, max } from "drizzle-orm";
 import { exerciseSubmissions, exercises, hintRequests, taskTemplates } from "@focuspath/db";
 import { MAX_HINT_LEVEL, usedAnswerHint, type TestResult } from "@focuspath/shared";
 import { conflict } from "@/lib/errors";
-import { logger } from "@/lib/logger";
 import { ai } from "@/server/infra/ai";
 import { db } from "@/server/infra/db";
+import { dalLogger } from "@/server/logging";
 import { getCompletionCriteria, getConceptContext, getSubtopicIndex } from "./concept";
 import { awardXp } from "./engagement";
 import { buildLearnerContext } from "./learner-context";
@@ -179,7 +179,7 @@ export async function submitExercise(
   if (solved) {
     await syncEvidenceTasks(userId, ex.conceptId);
     await recomputeMastery(userId, ex.conceptId).catch((e) =>
-      logger.error("Mastery recompute failed", { userId, conceptId: ex.conceptId, err: e }),
+      dalLogger.error({ userId, conceptId: ex.conceptId, err: e }, "Mastery recompute failed"),
     );
   }
   return {

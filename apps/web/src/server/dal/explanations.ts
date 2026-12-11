@@ -1,9 +1,9 @@
 import "server-only";
 import { explanations } from "@focuspath/db";
 import { EXPLANATION_ACCEPT_SCORE } from "@focuspath/shared";
-import { logger } from "@/lib/logger";
 import { ai } from "@/server/infra/ai";
 import { db } from "@/server/infra/db";
+import { dalLogger } from "@/server/logging";
 import { getConceptContext } from "./concept";
 import { awardXp } from "./engagement";
 import { recomputeMastery } from "./mastery";
@@ -46,7 +46,7 @@ export async function submitExplanation(userId: string, conceptId: string, text:
     );
   });
   await recomputeMastery(userId, conceptId).catch((e) =>
-    logger.error("Mastery recompute failed", { userId, conceptId, err: e }),
+    dalLogger.error({ userId, conceptId, err: e }, "Mastery recompute failed"),
   );
   return { ...evaluation, accepted, xpAwarded: xp };
 }

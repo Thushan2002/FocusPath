@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { paths } from "@/config/routes";
-import { logger } from "@/lib/logger";
+import { clientLogger } from "@/lib/logging/client-logger";
 import { cn } from "@/lib/utils/cn";
 
 export interface ErrorFallbackProps {
@@ -39,7 +39,7 @@ export function ErrorFallback({
   const digest = digestOf(error);
 
   useEffect(() => {
-    logger.error("Route segment error boundary", { err: error, digest });
+    clientLogger.error({ err: error, digest }, "Route segment error boundary");
   }, [error, digest]);
 
   return (

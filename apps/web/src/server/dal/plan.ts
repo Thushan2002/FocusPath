@@ -22,8 +22,8 @@ import {
   type TaskKind,
 } from "@focuspath/shared";
 import { conflict, notFound } from "@/lib/errors";
-import { logger } from "@/lib/logger";
 import { db } from "@/server/infra/db";
+import { dalLogger } from "@/server/logging";
 import { getCompletionCriteria } from "./concept";
 import { getStreak, totalXp } from "./engagement";
 import { ownedConcept } from "./ownership";
@@ -103,7 +103,7 @@ export async function setTodayFocus(userId: string, conceptId: string) {
   // Evidence that already exists for this concept today still counts.
   await syncEvidenceTasks(userId, conceptId);
   await refreshRecommendation(userId).catch((e) =>
-    logger.error("Recommendation refresh failed", { userId, err: e }),
+    dalLogger.error({ userId, err: e }, "Recommendation refresh failed"),
   );
   return { planId };
 }

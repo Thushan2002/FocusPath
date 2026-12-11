@@ -7,7 +7,7 @@ config({ path: fileURLToPath(new URL("../../.env", import.meta.url)), quiet: tru
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@focuspath/shared", "@focuspath/db"],
-  serverExternalPackages: ["bullmq", "ioredis", "nodemailer"],
+  serverExternalPackages: ["bullmq", "ioredis", "nodemailer", "pino", "pino-pretty", "thread-stream"],
   async headers() {
     return [
       {

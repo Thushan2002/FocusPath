@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { schema } from "@focuspath/db";
 import { env, googleEnabled } from "@/config/env";
 import { db } from "@/server/infra/db";
+import { authLogger } from "@/server/logging";
 import { sendMail } from "@/server/infra/mailer";
 import { consume } from "@/server/infra/rate-limiter";
 import { redis } from "@/server/infra/redis";
@@ -56,6 +57,17 @@ function createAuth() {
         "/reset-password": { window: 300, max: 5 },
       },
       customStorage: { consume: (key, rule) => consume(redis(), `auth:${key}`, rule) },
+    },
+    // Route Better Auth's internal logs through pino instead of its console logger.
+    logger: {
+      level: process.env.NODE_ENV === "production" ? "warn" : "info",
+      log: (level, message, ...args) => {
+        const data = args.length ? { args } : {};
+        if (level === "error") authLogger.error(data, message);
+        else if (level === "warn") authLogger.warn(data, message);
+        else if (level === "debug") authLogger.debug(data, message);
+        else authLogger.info(data, message);
+      },
     },
     plugins: [nextCookies()],
   });
