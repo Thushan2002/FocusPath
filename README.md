@@ -99,7 +99,7 @@ flowchart LR
   SMTP["SMTP / Mailpit"]
   CL["Claude API"]
 
-  UI -- "fetch /api/v1" --> RH
+  UI -- "axios /api/v1" --> RH
   UI --- PY
   RSC --> DAL
   RH --> DAL
