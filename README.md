@@ -200,7 +200,7 @@ The web app follows a strict layered architecture. Each layer depends only on th
 │   Depends on: lib/api (endpoints, queryKeys, contracts), config/routes         │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Browser API layer       lib/api/                                               │
-│   client.ts     transport (JSON, errors, 401 → /login)                         │
+│   client.ts     axios instance + typed api helpers (errors, 401 → /login)      │
 │   endpoints.ts  one typed function per endpoint, grouped by resource           │
 │   query-keys.ts React Query cache keys (single source)                         │
 │   contracts.ts  type-only view models re-exported from the DAL                 │

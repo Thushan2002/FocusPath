@@ -1,5 +1,5 @@
 import type { FocusChoice, OnboardingInput, TestResult, TutorMode } from "@focuspath/shared";
-import { apiFetch } from "./client";
+import { api, keepAlive } from "./client";
 import type {
   AssessmentView,
   ConceptDetail,
@@ -21,93 +21,71 @@ import type {
  */
 export const endpoints = {
   today: {
-    get: () => apiFetch<TodayView>("/today"),
+    get: () => api.get<TodayView>("/today"),
   },
   tasks: {
-    setDone: (taskId: string, done: boolean) =>
-      apiFetch(`/tasks/${taskId}`, { method: "PATCH", json: { done } }),
+    setDone: (taskId: string, done: boolean) => api.patch(`/tasks/${taskId}`, { done }),
   },
   focus: {
-    set: (conceptId: string) =>
-      apiFetch<{ planId: string }>("/focus", { method: "POST", json: { conceptId } }),
+    set: (conceptId: string) => api.post<{ planId: string }>("/focus", { conceptId }),
   },
   roadmap: {
-    get: () => apiFetch<RoadmapView>("/roadmap"),
-    status: (roadmapId: string) => apiFetch<RoadmapStatus>(`/roadmaps/${roadmapId}/status`),
+    get: () => api.get<RoadmapView>("/roadmap"),
+    status: (roadmapId: string) => api.get<RoadmapStatus>(`/roadmaps/${roadmapId}/status`),
     regenerate: (goalId: string) =>
-      apiFetch<{ roadmapId: string }>(`/goals/${goalId}/roadmap/regenerate`, { method: "POST" }),
+      api.post<{ roadmapId: string }>(`/goals/${goalId}/roadmap/regenerate`),
   },
   onboarding: {
-    submit: (input: OnboardingInput) =>
-      apiFetch<{ roadmapId: string }>("/onboarding", { method: "POST", json: input }),
+    submit: (input: OnboardingInput) => api.post<{ roadmapId: string }>("/onboarding", input),
   },
   concepts: {
-    get: (conceptId: string) => apiFetch<ConceptDetail>(`/concepts/${conceptId}`),
+    get: (conceptId: string) => api.get<ConceptDetail>(`/concepts/${conceptId}`),
     exercises: (conceptId: string) =>
-      apiFetch<{ exercises: ExerciseView[] }>(`/concepts/${conceptId}/exercises`).then(
-        (r) => r.exercises,
-      ),
-    createQuiz: (conceptId: string) =>
-      apiFetch<Created>(`/concepts/${conceptId}/assessments`, { method: "POST" }),
+      api
+        .get<{ exercises: ExerciseView[] }>(`/concepts/${conceptId}/exercises`)
+        .then((r) => r.exercises),
+    createQuiz: (conceptId: string) => api.post<Created>(`/concepts/${conceptId}/assessments`),
   },
   exercises: {
     submit: (exerciseId: string, code: string, results: TestResult[]) =>
-      apiFetch<SubmissionResult>(`/exercises/${exerciseId}/submissions`, {
-        method: "POST",
-        json: { code, results },
-      }),
+      api.post<SubmissionResult>(`/exercises/${exerciseId}/submissions`, { code, results }),
     hint: (exerciseId: string, currentCode: string, lastError: string | null) =>
-      apiFetch<HintsResult>(`/exercises/${exerciseId}/hints`, {
-        method: "POST",
-        json: { currentCode, lastError },
-      }),
+      api.post<HintsResult>(`/exercises/${exerciseId}/hints`, { currentCode, lastError }),
   },
   assessments: {
-    get: (assessmentId: string) => apiFetch<AssessmentView>(`/assessments/${assessmentId}`),
+    get: (assessmentId: string) => api.get<AssessmentView>(`/assessments/${assessmentId}`),
     submit: (assessmentId: string, answers: Record<string, number>) =>
-      apiFetch<{ attemptId: string }>(`/assessments/${assessmentId}/attempts`, {
-        method: "POST",
-        json: { answers },
-      }),
+      api.post<{ attemptId: string }>(`/assessments/${assessmentId}/attempts`, { answers }),
   },
   revisions: {
-    start: (revisionId: string) =>
-      apiFetch<Created>(`/revisions/${revisionId}/start`, { method: "POST" }),
+    start: (revisionId: string) => api.post<Created>(`/revisions/${revisionId}/start`),
   },
   explanations: {
     submit: (conceptId: string, text: string) =>
-      apiFetch<ExplanationResult>("/explanations", { method: "POST", json: { conceptId, text } }),
+      api.post<ExplanationResult>("/explanations", { conceptId, text }),
   },
   tutor: {
     history: (conceptId: string) =>
-      apiFetch<{ messages: TutorMessageView[] }>(
-        `/tutor/messages?conceptId=${encodeURIComponent(conceptId)}`,
-      ).then((r) => r.messages),
+      api
+        .get<{ messages: TutorMessageView[] }>("/tutor/messages", { params: { conceptId } })
+        .then((r) => r.messages),
     send: (input: {
       conceptId: string;
       exerciseId: string | null;
       message: string;
       mode: TutorMode;
-    }) => apiFetch<TutorMessageView>("/tutor/messages", { method: "POST", json: input }),
+    }) => api.post<TutorMessageView>("/tutor/messages", input),
   },
   focusGuard: {
     check: (conceptId: string, targetTopic: string) =>
-      apiFetch<SwitchCheck>("/focus-events/check", {
-        method: "POST",
-        json: { conceptId, targetTopic },
-      }),
+      api.post<SwitchCheck>("/focus-events/check", { conceptId, targetTopic }),
     record: (conceptId: string, targetTopic: string, choice: FocusChoice) =>
-      apiFetch("/focus-events", { method: "POST", json: { conceptId, targetTopic, choice } }),
+      api.post("/focus-events", { conceptId, targetTopic, choice }),
   },
   studySessions: {
-    start: (conceptId: string) =>
-      apiFetch<Created>("/study-sessions", { method: "POST", json: { conceptId } }),
+    start: (conceptId: string) => api.post<Created>("/study-sessions", { conceptId }),
     /** `keepalive` so the final sync survives page unload. */
     update: (sessionId: string, activeSeconds: number, ended: boolean) =>
-      apiFetch(`/study-sessions/${sessionId}`, {
-        method: "PATCH",
-        json: { activeSeconds, ended },
-        keepalive: true,
-      }),
+      api.patch(`/study-sessions/${sessionId}`, { activeSeconds, ended }, keepAlive),
   },
 } as const;
