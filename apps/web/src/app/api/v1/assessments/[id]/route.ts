@@ -1,5 +1,4 @@
-import { getAssessment } from "@/lib/dal/assessment";
-import { route } from "@/lib/http";
-import { uuidParam } from "@/lib/params";
+import { getAssessment } from "@/server/dal/assessment";
+import { route, uuidParam } from "@/server/http";
 
 export const GET = route<{ id: string }>(async ({ userId, params }) => getAssessment(userId, uuidParam(params.id)));

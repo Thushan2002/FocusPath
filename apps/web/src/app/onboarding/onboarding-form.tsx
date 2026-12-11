@@ -13,12 +13,12 @@ import {
   type Level,
   type Struggle,
 } from "@focuspath/shared";
-import { ArrowRight } from "@/components/icons";
+import { ArrowRight } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { paths } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 
 const chip = (on: boolean) =>
   cn(

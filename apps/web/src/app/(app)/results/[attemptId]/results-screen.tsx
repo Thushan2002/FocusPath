@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MASTERY, formatMinutes } from "@focuspath/shared";
-import { Chevron } from "@/components/icons";
+import { Chevron } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints, type RecommendationView, type ResultsView } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { paths } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 
 function Bar({ score, pass }: { score: number; pass: number }) {
   const weak = score < pass;

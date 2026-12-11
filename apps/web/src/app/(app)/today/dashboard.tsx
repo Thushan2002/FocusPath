@@ -9,13 +9,13 @@ import {
   type EvidenceKind,
   type TaskKind,
 } from "@focuspath/shared";
-import { ArrowRight, Check, Flame } from "@/components/icons";
-import { EvidenceTag } from "@/components/status";
+import { ArrowRight, Check, Flame } from "@/components/shared/icons";
+import { EvidenceTag } from "@/components/shared/status";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints, queryKeys, type TodayView } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { paths } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 import { WeekChart } from "./week-chart";
 
 function greeting() {

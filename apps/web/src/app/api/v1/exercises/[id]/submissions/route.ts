@@ -1,7 +1,6 @@
 import { SubmissionInputSchema } from "@focuspath/shared";
-import { submitExercise } from "@/lib/dal/exercises";
-import { parseBody, route } from "@/lib/http";
-import { uuidParam } from "@/lib/params";
+import { submitExercise } from "@/server/dal/exercises";
+import { parseBody, route, uuidParam } from "@/server/http";
 
 export const POST = route<{ id: string }>(async ({ req, userId, params }) => {
   const { code, results } = await parseBody(req, SubmissionInputSchema);

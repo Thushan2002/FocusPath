@@ -7,8 +7,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Label } from "@/components/ui/field";
-import { authClient } from "@/lib/auth-client";
-import { passwordStrength } from "@/lib/password";
+import { authClient } from "@/lib/auth/auth-client";
+import { passwordStrength } from "@/lib/utils/password-strength";
 
 function ResetForm() {
   const router = useRouter();

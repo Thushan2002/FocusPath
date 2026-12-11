@@ -5,7 +5,8 @@ import { useState } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Label } from "@/components/ui/field";
-import { authClient } from "@/lib/auth-client";
+import { paths } from "@/config/routes";
+import { authClient } from "@/lib/auth/auth-client";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -43,7 +44,7 @@ export default function ForgotPasswordPage() {
         </Button>
         <p className="m-0 text-center text-sm text-muted">
           Remembered it?{" "}
-          <Link href="/login" className="font-semibold">
+          <Link href={paths.login} className="font-semibold">
             Log in
           </Link>
         </p>

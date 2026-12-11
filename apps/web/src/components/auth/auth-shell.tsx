@@ -1,4 +1,4 @@
-import { Logo } from "../logo";
+import { Logo } from "@/components/layout/logo";
 
 /** Dark brand panel + form column. Wraps to one column on phones. */
 export function AuthShell({ panel, children }: { panel: React.ReactNode; children: React.ReactNode }) {

@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints, queryKeys, type AssessmentView } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { paths } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 
 export function QuizScreen({ quiz }: { quiz: AssessmentView }) {
   const router = useRouter();

@@ -1,6 +1,6 @@
 import { StudySessionStartSchema } from "@focuspath/shared";
-import { startStudySession } from "@/lib/dal/plan";
-import { parseBody, route } from "@/lib/http";
+import { startStudySession } from "@/server/dal/plan";
+import { parseBody, route } from "@/server/http";
 
 export const POST = route(async ({ req, userId }) => {
   const { conceptId } = await parseBody(req, StudySessionStartSchema);

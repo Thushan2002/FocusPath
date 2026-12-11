@@ -2,12 +2,12 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { TutorMode } from "@focuspath/shared";
-import { ArrowRight, Sparkle } from "@/components/icons";
+import { ChatMessage } from "@/components/focus/tutor/chat-message";
+import { HintBox } from "@/components/focus/tutor/hint-box";
+import { ArrowRight, Sparkle } from "@/components/shared/icons";
 import { Alert } from "@/components/ui/field";
+import { useTutorChat } from "@/hooks/focus/use-tutor-chat";
 import type { ExerciseView } from "@/lib/api";
-import { useTutorChat } from "./hooks/use-tutor-chat";
-import { ChatMessage } from "./tutor/chat-message";
-import { HintBox } from "./tutor/hint-box";
 
 /** Imperative API used by Focus mode: prefill a question, or share the learner's current code. */
 export interface TutorPanelHandle {

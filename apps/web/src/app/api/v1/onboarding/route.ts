@@ -1,8 +1,8 @@
 import { OnboardingInputSchema } from "@focuspath/shared";
-import { completeOnboarding } from "@/lib/dal/profile";
-import { parseBody, rateLimit, route } from "@/lib/http";
-import { enqueueRoadmapGeneration } from "@/lib/queue";
-import { AI_LIMITS } from "@/lib/rate-limit";
+import { AI_LIMITS } from "@/config/rate-limits";
+import { completeOnboarding } from "@/server/dal/profile";
+import { parseBody, rateLimit, route } from "@/server/http";
+import { enqueueRoadmapGeneration } from "@/server/infra/queue";
 
 export const POST = route(async ({ req, userId }) => {
   const input = await parseBody(req, OnboardingInputSchema);

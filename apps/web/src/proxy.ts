@@ -1,7 +1,6 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
-
-const PUBLIC = ["/login", "/signup", "/forgot-password", "/reset-password"];
+import { paths, publicPaths } from "@/config/routes";
 
 /**
  * Optimistic check only (cookie present?). Real authorization happens in layouts and route
@@ -10,10 +9,10 @@ const PUBLIC = ["/login", "/signup", "/forgot-password", "/reset-password"];
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const hasSession = Boolean(getSessionCookie(req));
-  const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isPublic = publicPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (!hasSession && !isPublic && pathname !== "/") {
-    const url = new URL("/login", req.url);
+    const url = new URL(paths.login, req.url);
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }

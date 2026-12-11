@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getAssessment } from "@/lib/dal/assessment";
-import { loadByIdOr404 } from "@/lib/page-data";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/server/auth/session";
+import { getAssessment } from "@/server/dal/assessment";
+import { loadByIdOr404 } from "@/server/pages/load-by-id";
 import { QuizScreen } from "./quiz-screen";
 
 export const metadata: Metadata = { title: "Quiz" };

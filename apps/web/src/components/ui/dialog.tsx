@@ -1,7 +1,7 @@
 "use client";
 
 import * as D from "@radix-ui/react-dialog";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 
 export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;

@@ -1,4 +1,4 @@
-import { getToday } from "@/lib/dal/plan";
-import { route } from "@/lib/http";
+import { getToday } from "@/server/dal/plan";
+import { route } from "@/server/http";
 
 export const GET = route(async ({ user }) => getToday(user.id, user.name));

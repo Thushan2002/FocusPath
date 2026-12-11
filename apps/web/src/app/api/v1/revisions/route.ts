@@ -1,4 +1,4 @@
-import { listRevisions } from "@/lib/dal/revisions";
-import { route } from "@/lib/http";
+import { listRevisions } from "@/server/dal/revisions";
+import { route } from "@/server/http";
 
 export const GET = route(async ({ userId }) => ({ revisions: await listRevisions(userId) }));

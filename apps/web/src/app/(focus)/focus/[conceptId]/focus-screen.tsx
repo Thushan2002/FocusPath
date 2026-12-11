@@ -7,15 +7,15 @@ import { ExercisePanel } from "@/components/focus/exercise-panel";
 import { ExerciseTabs } from "@/components/focus/exercise-tabs";
 import { ExplanationBox } from "@/components/focus/explanation-box";
 import { FocusHeader } from "@/components/focus/focus-header";
-import { useExercises } from "@/components/focus/hooks/use-exercises";
-import { useStudyTimer } from "@/components/focus/hooks/use-study-timer";
 import { SwitchTopicDialog } from "@/components/focus/switch-dialog";
 import { TutorPanel, type TutorPanelHandle } from "@/components/focus/tutor-panel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
+import { useExercises } from "@/hooks/focus/use-exercises";
+import { useStudyTimer } from "@/hooks/focus/use-study-timer";
 import { endpoints, type ConceptDetail } from "@/lib/api";
-import { paths } from "@/lib/routes";
 
 /** Pause before jumping to the next unsolved exercise, so the "Solved" feedback is seen. */
 const ADVANCE_DELAY_MS = 1200;

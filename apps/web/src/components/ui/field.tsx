@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 
 export const inputClass =
   "h-[50px] w-full rounded-lg border-[1.5px] border-field bg-surface px-3.5 text-[15px] text-ink placeholder:text-subtle aria-[invalid=true]:border-warning";

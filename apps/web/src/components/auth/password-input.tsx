@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { inputClass } from "../ui/field";
-import { cn } from "@/lib/cn";
+import { inputClass } from "@/components/ui/field";
+import { cn } from "@/lib/utils/cn";
 
 export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const [show, setShow] = useState(false);

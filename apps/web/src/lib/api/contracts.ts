@@ -5,15 +5,15 @@
  * bundle. Client components import view types from here — never from `@/lib/dal/*` directly —
  * which keeps this file the one seam between the two sides.
  */
-export type { AssessmentView, ResultsView } from "../dal/assessment";
-export type { ExerciseView, HintsResult, SubmissionResult } from "../dal/exercises";
-export type { ExplanationResult } from "../dal/explanations";
-export type { SwitchCheck } from "../dal/focus-guard";
-export type { TodayView } from "../dal/plan";
-export type { RecommendationView } from "../dal/recommendations";
-export type { RevisionView } from "../dal/revisions";
-export type { ConceptDetail, ConceptNode, ModuleNode, RoadmapView } from "../dal/roadmap";
-export type { TutorMessageView } from "../dal/tutor";
+export type { AssessmentView, ResultsView } from "@/server/dal/assessment";
+export type { ExerciseView, HintsResult, SubmissionResult } from "@/server/dal/exercises";
+export type { ExplanationResult } from "@/server/dal/explanations";
+export type { SwitchCheck } from "@/server/dal/focus-guard";
+export type { TodayView } from "@/server/dal/plan";
+export type { RecommendationView } from "@/server/dal/recommendations";
+export type { RevisionView } from "@/server/dal/revisions";
+export type { ConceptDetail, ConceptNode, ModuleNode, RoadmapView } from "@/server/dal/roadmap";
+export type { TutorMessageView } from "@/server/dal/tutor";
 
 export interface RoadmapStatus {
   id: string;

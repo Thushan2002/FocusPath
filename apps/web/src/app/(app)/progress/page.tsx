@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
-import { assessmentAttempts } from "@focuspath/db";
 import { MASTERY } from "@focuspath/shared";
-import { StatusBadge } from "@/components/status";
-import { db } from "@/lib/db";
-import { getRoadmapView } from "@/lib/dal/roadmap";
-import { requireUser } from "@/lib/session";
+import { StatusBadge } from "@/components/shared/status";
+import { paths } from "@/config/routes";
+import { requireUser } from "@/server/auth/session";
+import { latestAttemptIdsByConcept } from "@/server/dal/assessment";
+import { getRoadmapView } from "@/server/dal/roadmap";
 
 export const metadata: Metadata = { title: "Progress" };
 
@@ -15,14 +14,8 @@ export const metadata: Metadata = { title: "Progress" };
 export default async function ProgressPage() {
   const user = await requireUser();
   const view = await getRoadmapView(user.id);
-  if (!view) redirect("/roadmap/generating");
-  const attempts = await db()
-    .select({ id: assessmentAttempts.id, conceptId: assessmentAttempts.conceptId })
-    .from(assessmentAttempts)
-    .where(eq(assessmentAttempts.userId, user.id))
-    .orderBy(desc(assessmentAttempts.submittedAt));
-  const latest = new Map<string, string>();
-  for (const a of attempts) if (!latest.has(a.conceptId)) latest.set(a.conceptId, a.id);
+  if (!view) redirect(paths.roadmapGenerating());
+  const latest = await latestAttemptIdsByConcept(user.id);
 
   return (
     <>

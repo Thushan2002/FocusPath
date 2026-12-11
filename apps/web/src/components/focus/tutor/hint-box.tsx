@@ -2,8 +2,8 @@
 
 import { MAX_HINT_LEVEL } from "@focuspath/shared";
 import { Alert } from "@/components/ui/field";
+import { useRequestHint } from "@/hooks/focus/use-exercises";
 import type { ExerciseView } from "@/lib/api";
-import { useRequestHint } from "../hooks/use-exercises";
 
 function hintButtonLabel(used: number): string {
   if (used + 1 === MAX_HINT_LEVEL) return "Reveal answer hint";

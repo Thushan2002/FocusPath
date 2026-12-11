@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { todayFocusConceptId } from "@/lib/dal/roadmap";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/server/auth/session";
+import { todayFocusConceptId } from "@/server/dal/roadmap";
 
 /** "Focus" in the sidebar opens today's focus, or the roadmap to pick one. */
 export default async function FocusIndex() {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getResults } from "@/lib/dal/assessment";
-import { loadByIdOr404 } from "@/lib/page-data";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/server/auth/session";
+import { getResults } from "@/server/dal/assessment";
+import { loadByIdOr404 } from "@/server/pages/load-by-id";
 import { ResultsScreen } from "./results-screen";
 
 export const metadata: Metadata = { title: "Results" };

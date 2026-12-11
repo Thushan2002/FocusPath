@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
-import { Button } from "../ui/button";
-import { GoogleIcon } from "../icons";
+import { GoogleIcon } from "@/components/shared/icons";
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth/auth-client";
 
 export function GoogleButton({ callbackURL }: { callbackURL: string }) {
   const [busy, setBusy] = useState(false);

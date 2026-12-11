@@ -1,8 +1,7 @@
 import { TutorMessageInputSchema } from "@focuspath/shared";
-import { sendTutorMessage, tutorHistory } from "@/lib/dal/tutor";
-import { parseBody, rateLimit, route } from "@/lib/http";
-import { uuidParam } from "@/lib/params";
-import { AI_LIMITS } from "@/lib/rate-limit";
+import { AI_LIMITS } from "@/config/rate-limits";
+import { sendTutorMessage, tutorHistory } from "@/server/dal/tutor";
+import { parseBody, rateLimit, route, uuidParam } from "@/server/http";
 
 export const GET = route(async ({ req, userId }) => {
   const conceptId = uuidParam(new URL(req.url).searchParams.get("conceptId") ?? undefined);

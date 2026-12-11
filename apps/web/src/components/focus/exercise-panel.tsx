@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/field";
+import { useCodeDraft } from "@/hooks/focus/use-code-draft";
+import { useCodeRunner } from "@/hooks/focus/use-code-runner";
+import { useSubmitExercise } from "@/hooks/focus/use-exercises";
 import type { ExerciseView, SubmissionResult } from "@/lib/api";
 import { CodeEditor } from "./code-editor";
-import { useCodeDraft } from "./hooks/use-code-draft";
-import { useCodeRunner } from "./hooks/use-code-runner";
-import { useSubmitExercise } from "./hooks/use-exercises";
 import { TestOutput } from "./test-output";
 
 export function exerciseLabel(exercise: Pick<ExerciseView, "isProject">, index: number) {

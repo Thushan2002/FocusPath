@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LEVEL_OPTIONS, formatMinutes } from "@focuspath/shared";
-import { Check } from "@/components/icons";
-import { StatusBadge, StatusDot } from "@/components/status";
-import { Card } from "@/components/ui/card";
+import { Check } from "@/components/shared/icons";
+import { StatusBadge, StatusDot } from "@/components/shared/status";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -18,9 +18,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints, queryKeys, type ConceptDetail, type RoadmapView } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { paths } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 
 export function RoadmapScreen({ initial }: { initial: RoadmapView }) {
   const router = useRouter();
@@ -97,7 +97,7 @@ export function RoadmapScreen({ initial }: { initial: RoadmapView }) {
                 Regenerate this roadmap
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/onboarding">Change my goal</Link>
+                <Link href={paths.onboarding}>Change my goal</Link>
               </Button>
               <DialogClose asChild>
                 <Button variant="ghost">Cancel</Button>

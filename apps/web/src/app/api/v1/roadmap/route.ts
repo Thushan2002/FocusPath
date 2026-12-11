@@ -1,6 +1,6 @@
-import { getRoadmapView } from "@/lib/dal/roadmap";
 import { notFound } from "@/lib/errors";
-import { route } from "@/lib/http";
+import { getRoadmapView } from "@/server/dal/roadmap";
+import { route } from "@/server/http";
 
 export const GET = route(async ({ userId }) => {
   const view = await getRoadmapView(userId);

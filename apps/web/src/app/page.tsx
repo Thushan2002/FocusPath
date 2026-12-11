@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { homePathFor } from "@/lib/dal/profile";
-import { getSessionUser } from "@/lib/session";
+import { paths } from "@/config/routes";
+import { getSessionUser } from "@/server/auth/session";
+import { homePathFor } from "@/server/dal/profile";
 
 export default async function Home() {
   const user = await getSessionUser();
-  redirect(user ? await homePathFor(user.id) : "/login");
+  redirect(user ? await homePathFor(user.id) : paths.login);
 }

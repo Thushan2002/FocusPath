@@ -8,7 +8,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Label } from "@/components/ui/field";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 export function LoginForm({ google, next, resetDone }: { google: boolean; next: string; resetDone: boolean }) {
   const router = useRouter();

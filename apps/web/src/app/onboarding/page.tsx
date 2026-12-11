@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Logo } from "@/components/logo";
-import { getProfile } from "@/lib/dal/profile";
-import { requireUser } from "@/lib/session";
+import { Logo } from "@/components/layout/logo";
+import { requireUser } from "@/server/auth/session";
+import { getProfile } from "@/server/dal/profile";
 import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = { title: "Set your goal" };

@@ -85,7 +85,7 @@ flowchart LR
   subgraph Web["apps/web (Next.js)"]
     RH["Route handlers /api/v1<br/>(thin: auth, validate, rate-limit)"]
     RSC["Server components<br/>(pages)"]
-    DAL["Data-access layer<br/>lib/dal/*"]
+    DAL["Data-access layer<br/>server/dal/*"]
   end
 
   subgraph Worker["apps/worker (BullMQ)"]
@@ -132,23 +132,34 @@ focuspath/
 │   │   ├── e2e/                     Playwright journeys (run against AI_MODE=fake)
 │   │   ├── public/pyodide-worker.js Web Worker that runs learner Python
 │   │   └── src/
-│   │       ├── app/                 App Router: (auth), (app), (focus), onboarding, api/
+│   │       ├── app/                 App Router (routing only): (auth), (app), (focus), onboarding, api/
+│   │       │                        + error.tsx, global-error.tsx, not-found.tsx, loading.tsx boundaries
 │   │       ├── components/
 │   │       │   ├── ui/              Design-system primitives (Button, Card, Dialog, Field…)
-│   │       │   ├── focus/           Focus-mode feature components
-│   │       │   │   ├── hooks/       use-exercises, use-code-runner, use-code-draft,
-│   │       │   │   │                use-tutor-chat, use-countdown, use-study-session, use-study-timer
-│   │       │   │   └── tutor/       ChatMessage, HintBox
-│   │       │   └── status.tsx       Status badges/dots, evidence tags
-│   │       └── lib/
-│   │           ├── api/             Browser API layer: client, endpoints, query-keys, contracts
-│   │           ├── dal/             Server data-access layer (one module per responsibility)
-│   │           ├── pyodide/         CodeRunner interface + PythonRunner implementation
-│   │           ├── errors.ts        Transport-free application errors (AppError, notFound…)
-│   │           ├── http.ts          route() wrapper, error → response mapping, parseBody, rateLimit
-│   │           ├── page-data.ts     loadByIdOr404 for server pages
-│   │           ├── routes.ts        Typed in-app page paths
-│   │           └── auth.ts, db.ts, ai.ts, redis.ts, queue.ts, env.ts, …  (singletons / config)
+│   │       │   ├── layout/          AppShell, Logo
+│   │       │   ├── shared/          Icons, status badges/dots, evidence tags
+│   │       │   ├── errors/          ErrorFallback, NotFoundView (used by error/not-found boundaries)
+│   │       │   ├── feedback/        PageLoader (used by loading.tsx)
+│   │       │   ├── auth/            Auth-page components
+│   │       │   └── focus/           Focus-mode feature components (+ tutor/: ChatMessage, HintBox)
+│   │       ├── hooks/focus/         use-exercises, use-code-runner, use-code-draft, use-tutor-chat,
+│   │       │                        use-countdown, use-study-session, use-study-timer
+│   │       ├── providers/           Client context providers (React Query)
+│   │       ├── config/              env.ts (server-only, Zod-validated), routes.ts, rate-limits.ts
+│   │       ├── lib/                 Isomorphic code — safe to import from client components
+│   │       │   ├── api/             Browser API layer: client, endpoints, query-keys, contracts
+│   │       │   ├── errors/          AppError, ApiError, HTTP error factories, user-facing messages
+│   │       │   ├── auth/            Better Auth browser client
+│   │       │   ├── pyodide/         CodeRunner interface + PythonRunner implementation
+│   │       │   ├── utils/           cn, password-strength, safe-redirect (+ tests)
+│   │       │   └── logger.ts        Structured logger (JSON in production)
+│   │       ├── server/              Server-only code (every module imports "server-only")
+│   │       │   ├── auth/            Better Auth instance, session helpers (requireUser…)
+│   │       │   ├── dal/             Data-access layer (one module per responsibility)
+│   │       │   ├── http/            route() wrapper, errorResponse, parseBody, rateLimit, uuidParam
+│   │       │   ├── infra/           db, redis, queue, ai, mailer, rate-limiter (singletons)
+│   │       │   └── pages/           loadByIdOr404 for server pages
+│   │       └── proxy.ts             Optimistic auth redirect
 │   └── worker/
 │       └── src/
 │           ├── main.ts              Composition root
@@ -186,7 +197,7 @@ The web app follows a strict layered architecture. Each layer depends only on th
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Presentation (client)   app/**/*-screen.tsx, components/**                     │
 │   Screens compose feature components; feature hooks own data fetching.        │
-│   Depends on: lib/api (endpoints, queryKeys, contracts), lib/routes            │
+│   Depends on: lib/api (endpoints, queryKeys, contracts), config/routes         │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Browser API layer       lib/api/                                               │
 │   client.ts     transport (JSON, errors, 401 → /login)                         │
@@ -198,11 +209,11 @@ The web app follows a strict layered architecture. Each layer depends only on th
 │   route() resolves the session, handlers parse input (Zod), rate-limit,        │
 │   call one DAL function and return a plain object. No SQL here.                │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Data-access layer       lib/dal/*                                              │
+│ Data-access layer       server/dal/*                                           │
 │   Authorization (ownership.ts), persistence, orchestration, view models.       │
-│   Throws AppError (lib/errors.ts) and knows nothing about HTTP.                │
+│   Throws AppError (lib/errors/) and knows nothing about HTTP.                  │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Infrastructure          lib/db.ts, lib/ai.ts, lib/redis.ts, lib/queue.ts,      │
+│ Infrastructure          server/infra/ (db, ai, redis, queue, mailer),          │
 │                         @focuspath/db, @focuspath/shared/ai-client             │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -232,7 +243,7 @@ The web app follows a strict layered architecture. Each layer depends only on th
 ### Single Responsibility (SRP)
 
 - **DAL split by responsibility.** The former `practice.ts` (exercises, hints, tutor, explanations and focus guard) became `exercises.ts`, `tutor.ts`, `explanations.ts` and `focus-guard.ts`. The former `mastery.ts` (mastery, scheduling and recommendations) became `mastery.ts`, `revisions.ts` and `recommendations.ts`.
-- **Thin route handlers.** A handler parses input, applies a rate limit and calls one DAL function. Session resolution, JSON serialisation and error mapping live in the `route()` wrapper (`lib/http.ts`). For example, `/api/v1/profile` no longer writes to the database itself; it calls `updateProfile`.
+- **Thin route handlers.** A handler parses input, applies a rate limit and calls one DAL function. Session resolution, JSON serialisation and error mapping live in the `route()` wrapper (`server/http/`). For example, `/api/v1/profile` no longer writes to the database itself; it calls `updateProfile`.
 - **UI components do one thing.** `FocusScreen` composes `FocusHeader`, `ExerciseTabs`, `ExercisePanel`, `ExplanationBox`, `TutorPanel` and `SwitchTopicDialog`. `TutorPanel` composes `ChatMessage` and `HintBox`; `ExercisePanel` composes `TestOutput`.
 - **Hooks separate concerns.** The study timer is a pure countdown (`useCountdown`) plus server-session syncing (`useStudySession`), composed by `useStudyTimer`. Code execution (`useCodeRunner`), local drafts (`useCodeDraft`) and server state (`useExercises`, `useSubmitExercise`, `useRequestHint`, `useTutorChat`) are each their own hook.
 - **Worker composition.** `main.ts` only wires dependencies. Config (`config.ts`), queue registration (`queues.ts`) and liveness (`health.ts`) are separate modules.
@@ -257,7 +268,7 @@ The web app follows a strict layered architecture. Each layer depends only on th
 
 ### Dependency Inversion (DIP)
 
-- **The DAL doesn't depend on the transport.** It throws `AppError` from `lib/errors.ts`, which has no Next.js, auth or HTTP imports. Only `lib/http.ts` and `lib/page-data.ts` translate errors for their transport.
+- **The DAL doesn't depend on the transport.** It throws `AppError` from `lib/errors/`, which has no Next.js, auth or HTTP imports. Only `server/http/error-response.ts` and `server/pages/load-by-id.ts` translate errors for their transport; UI boundaries (`app/**/error.tsx`) render `components/errors/ErrorFallback`.
 - **The AI service domain doesn't depend on FastAPI.** `service.py` raises `ServiceError`; `main.py` maps it to HTTP.
 - **UI depends on abstractions.** Components call `endpoints.*` and `queryKeys.*` rather than building URLs and cache keys, and `useCodeRunner` depends on the `CodeRunner` interface, injected with a factory.
 - **Worker uses a composition root.** `main.ts` builds `db`, `ai`, `mailer` and `connection` once and injects them (`JobDeps`) into the queue workers; no handler constructs its own clients.
@@ -384,7 +395,7 @@ Open <http://localhost:3000>, sign up, and complete onboarding. Password-reset a
 
 ## Configuration
 
-All apps read the single **root `.env`** (see `.env.example`). The web app validates its variables with Zod at first use (`apps/web/src/lib/env.ts`); the worker validates its own in `apps/worker/src/config.ts`.
+All apps read the single **root `.env`** (see `.env.example`). The web app validates its variables with Zod at first use (`apps/web/src/config/env.ts`); the worker validates its own in `apps/worker/src/config.ts`.
 
 | Variable                                    | Used by         | Description                                                                                       |
 | ------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------- |
@@ -477,7 +488,7 @@ The AI service's internal API (`/v1/roadmaps/generate`, `/v1/assessments/generat
 **Add an API endpoint**
 
 1. Add the input schema to `packages/shared/src/api.ts`.
-2. Add a DAL function in the module that owns the responsibility, or a new module if none does. Authorize through `ownership.ts` and throw `AppError` factories from `lib/errors.ts`.
+2. Add a DAL function in the module that owns the responsibility, or a new module if none does. Authorize through `ownership.ts` and throw `AppError` factories from `lib/errors/`.
 3. Add a thin handler: `export const POST = route(async ({ req, userId }) => myFn(userId, await parseBody(req, MySchema)))`.
 4. Add a typed function to `lib/api/endpoints.ts`, a key to `query-keys.ts` if it's a query, and export any view type from `contracts.ts`.
 
@@ -490,7 +501,7 @@ The AI service's internal API (`/v1/roadmaps/generate`, `/v1/assessments/generat
 
 **Add a UI feature**
 
-Put primitives in `components/ui`, feature components in `components/<feature>/` with data hooks in `components/<feature>/hooks/`, and keep screens (`app/**/…-screen.tsx`) as composition only.
+Put primitives in `components/ui`, feature components in `components/<feature>/` with data hooks in `hooks/<feature>/`, and keep screens (`app/**/…-screen.tsx`) as composition only.
 
 ## Security notes
 

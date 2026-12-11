@@ -1,8 +1,7 @@
-import { startRoadmapRegeneration } from "@/lib/dal/profile";
-import { rateLimit, route } from "@/lib/http";
-import { uuidParam } from "@/lib/params";
-import { enqueueRoadmapGeneration } from "@/lib/queue";
-import { AI_LIMITS } from "@/lib/rate-limit";
+import { AI_LIMITS } from "@/config/rate-limits";
+import { startRoadmapRegeneration } from "@/server/dal/profile";
+import { rateLimit, route, uuidParam } from "@/server/http";
+import { enqueueRoadmapGeneration } from "@/server/infra/queue";
 
 export const POST = route<{ id: string }>(async ({ userId, params }) => {
   await rateLimit(userId, "roadmap", AI_LIMITS.roadmap);

@@ -1,5 +1,5 @@
 import type { ExerciseView } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 import { exerciseLabel } from "./exercise-panel";
 
 function statusLabel(e: ExerciseView, isCurrent: boolean): string {

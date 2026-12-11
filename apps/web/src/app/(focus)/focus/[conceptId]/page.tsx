@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getConceptDetail } from "@/lib/dal/roadmap";
-import { loadByIdOr404 } from "@/lib/page-data";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/server/auth/session";
+import { getConceptDetail } from "@/server/dal/roadmap";
+import { loadByIdOr404 } from "@/server/pages/load-by-id";
 import { FocusScreen } from "./focus-screen";
 
 export const metadata: Metadata = { title: "Focus mode" };

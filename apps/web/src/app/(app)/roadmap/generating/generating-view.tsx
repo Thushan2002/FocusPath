@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/field";
+import { paths } from "@/config/routes";
 import { endpoints, queryKeys } from "@/lib/api";
-import { paths } from "@/lib/routes";
 
 const POLL_MS = 1500;
 

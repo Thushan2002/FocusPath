@@ -1,7 +1,7 @@
 import { ProfileUpdateSchema } from "@focuspath/shared";
-import { getProfile, updateProfile } from "@/lib/dal/profile";
 import { notFound } from "@/lib/errors";
-import { parseBody, route } from "@/lib/http";
+import { getProfile, updateProfile } from "@/server/dal/profile";
+import { parseBody, route } from "@/server/http";
 
 export const GET = route(async ({ userId }) => {
   const p = await getProfile(userId);

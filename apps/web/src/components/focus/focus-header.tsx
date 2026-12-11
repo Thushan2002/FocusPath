@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "@/components/icons";
+import { ArrowLeft } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
-import { paths } from "@/lib/routes";
+import { paths } from "@/config/routes";
 
 function PlayPauseIcon({ playing }: { playing: boolean }) {
   return (

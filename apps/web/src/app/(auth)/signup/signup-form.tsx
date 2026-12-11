@@ -8,8 +8,9 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Label } from "@/components/ui/field";
-import { authClient } from "@/lib/auth-client";
-import { passwordStrength } from "@/lib/password";
+import { paths } from "@/config/routes";
+import { authClient } from "@/lib/auth/auth-client";
+import { passwordStrength } from "@/lib/utils/password-strength";
 
 export function SignUpForm({ google }: { google: boolean }) {
   const router = useRouter();
@@ -33,7 +34,7 @@ export function SignUpForm({ google }: { google: boolean }) {
       setError(error.status === 429 ? "Too many attempts — wait a minute and try again." : (error.message ?? "Could not create your account."));
       return;
     }
-    router.push("/onboarding");
+    router.push(paths.onboarding);
     router.refresh();
   }
 
@@ -46,7 +47,7 @@ export function SignUpForm({ google }: { google: boolean }) {
       {error && <Alert>{error}</Alert>}
       {google && (
         <>
-          <GoogleButton callbackURL="/onboarding" />
+          <GoogleButton callbackURL={paths.onboarding} />
           <OrDivider />
         </>
       )}
@@ -81,7 +82,7 @@ export function SignUpForm({ google }: { google: boolean }) {
       </Button>
       <p className="m-0 text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold">
+        <Link href={paths.login} className="font-semibold">
           Log in
         </Link>
       </p>

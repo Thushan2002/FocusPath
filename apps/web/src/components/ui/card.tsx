@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 
 /** The standard surface: rounded, bordered, padded column. */
 export function Card({
