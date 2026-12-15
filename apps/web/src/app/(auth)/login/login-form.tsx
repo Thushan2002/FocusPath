@@ -10,22 +10,43 @@ import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Label } from "@/components/ui/field";
 import { authClient } from "@/lib/auth/auth-client";
 
-export function LoginForm({ google, next, resetDone }: { google: boolean; next: string; resetDone: boolean }) {
+export function LoginForm({
+  google,
+  next,
+  resetDone,
+  redirectError,
+}: {
+  google: boolean;
+  next: string;
+  resetDone: boolean;
+  /** Message for an `?error=` code from an OAuth or email-verification redirect. */
+  redirectError: string | null;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [remember, setRemember] = useState(true);
-  const [error, setError] = useState<"credentials" | "rate" | null>(null);
+  const [error, setError] = useState<"credentials" | "rate" | "unverified" | null>(null);
+  const [message, setMessage] = useState<string | null>(redirectError);
   const [busy, setBusy] = useState(false);
+  // Brings the user back here (and on to `next`) after they confirm their email or after a
+  // failed Google sign-in.
+  const returnURL = next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await authClient.signIn.email({ email: email.trim(), password: pw, rememberMe: remember });
+    setMessage(null);
+    const { error } = await authClient.signIn.email({
+      email: email.trim(),
+      password: pw,
+      rememberMe: remember,
+      callbackURL: returnURL,
+    });
     setBusy(false);
     if (error) {
-      setError(error.status === 429 ? "rate" : "credentials");
+      setError(error.status === 429 ? "rate" : error.code === "EMAIL_NOT_VERIFIED" ? "unverified" : "credentials");
       return;
     }
     router.push(next);
@@ -38,7 +59,7 @@ export function LoginForm({ google, next, resetDone }: { google: boolean; next: 
         <h2 className="m-0 text-[28px] font-bold tracking-[-0.01em]">Log in</h2>
         <p className="m-0 text-[15px] text-muted">Continue your learning journey.</p>
       </div>
-      {resetDone && !error && <Alert tone="info">Your password was changed. Log in with the new one.</Alert>}
+      {resetDone && !error && !message && <Alert tone="info">Your password was changed. Log in with the new one.</Alert>}
       {error === "credentials" && (
         <Alert>
           That email and password don&apos;t match. Try again or{" "}
@@ -49,9 +70,13 @@ export function LoginForm({ google, next, resetDone }: { google: boolean; next: 
         </Alert>
       )}
       {error === "rate" && <Alert>Too many attempts — wait a minute and try again.</Alert>}
+      {error === "unverified" && (
+        <Alert tone="info">Confirm your email first. We&apos;ve sent a new link to your inbox.</Alert>
+      )}
+      {message && !error && <Alert>{message}</Alert>}
       {google && (
         <>
-          <GoogleButton callbackURL={next} />
+          <GoogleButton callbackURL={next} errorCallbackURL={returnURL} onError={setMessage} />
           <OrDivider />
         </>
       )}

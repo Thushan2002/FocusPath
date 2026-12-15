@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Check } from "@/components/shared/icons";
 import { googleEnabled } from "@/config/env";
+import { authRedirectErrorMessage } from "@/lib/auth/auth-errors";
 import { getSessionUser } from "@/server/auth/session";
 import { SignUpForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
-export default async function SignUpPage() {
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getSessionUser()) redirect("/");
   return (
     <AuthShell
@@ -31,7 +32,7 @@ export default async function SignUpPage() {
         </>
       }
     >
-      <SignUpForm google={googleEnabled()} />
+      <SignUpForm google={googleEnabled()} redirectError={authRedirectErrorMessage((await searchParams).error)} />
     </AuthShell>
   );
 }

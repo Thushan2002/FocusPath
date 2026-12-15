@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { confirmEmail } from "./helpers";
 
 /** Full learner journey: sign up → onboarding → roadmap → tasks → quiz → results. */
 test("core learning journey", async ({ page }) => {
@@ -12,6 +13,7 @@ test("core learning journey", async ({ page }) => {
     await expect(page.getByText("Strong password")).toBeVisible();
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
+    await confirmEmail(page, email);
     await expect(page).toHaveURL(/\/onboarding/);
   });
 

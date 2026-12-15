@@ -11,6 +11,11 @@ const EnvSchema = z.object({
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_FROM: z.string().default("FocusPath AI <no-reply@focuspath.local>"),
+  // Client-IP resolution for auth rate limits. Name only headers your reverse proxy sets
+  // (overwriting any client value), e.g. "cf-connecting-ip" or "x-real-ip". Comma-separated.
+  AUTH_IP_HEADERS: z.string().default("x-forwarded-for"),
+  // IPs / CIDRs of your reverse proxies, so an X-Forwarded-For chain is read right to left.
+  AUTH_TRUSTED_PROXIES: z.string().default(""),
   AI_SERVICE_URL: z.url().default("http://127.0.0.1:8000"),
   AI_SERVICE_SECRET: z.string().min(8),
 });
@@ -22,4 +27,8 @@ export function env() {
   return cached;
 }
 
-export const googleEnabled = () => Boolean(env().GOOGLE_CLIENT_ID && env().GOOGLE_CLIENT_SECRET);
+const csv = (s: string) => s.split(",").map((v) => v.trim()).filter(Boolean);
+export const authIpHeaders = () => csv(env().AUTH_IP_HEADERS);
+export const authTrustedProxies = () => csv(env().AUTH_TRUSTED_PROXIES);
+
+export const googleEnabled =() => Boolean(env().GOOGLE_CLIENT_ID && env().GOOGLE_CLIENT_SECRET);

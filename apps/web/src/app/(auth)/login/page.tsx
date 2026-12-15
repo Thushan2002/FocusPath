@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { googleEnabled } from "@/config/env";
+import { authRedirectErrorMessage } from "@/lib/auth/auth-errors";
 import { safeNext } from "@/lib/utils/safe-redirect";
 import { getSessionUser } from "@/server/auth/session";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; error?: string }> }) {
   const sp = await searchParams;
   if (await getSessionUser()) redirect(safeNext(sp.next));
   return (
@@ -24,7 +25,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </>
       }
     >
-      <LoginForm google={googleEnabled()} next={safeNext(sp.next)} resetDone={sp.reset === "1"} />
+      <LoginForm
+        google={googleEnabled()}
+        next={safeNext(sp.next)}
+        resetDone={sp.reset === "1"}
+        redirectError={authRedirectErrorMessage(sp.error)}
+      />
     </AuthShell>
   );
 }

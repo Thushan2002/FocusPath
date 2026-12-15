@@ -1,5 +1,34 @@
 import { expect, type Page } from "@playwright/test";
 
+const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+
+/**
+ * Opens the email-confirmation link sent to `email` (read from Mailpit, which docker-compose
+ * runs in dev). The link signs the user in and continues to onboarding.
+ */
+export async function confirmEmail(page: Page, email: string) {
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  let link: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const search = await page.request.get(`${MAILPIT_URL}/api/v1/search`, {
+          params: { query: `to:"${email}" subject:"Confirm your FocusPath email"` },
+        });
+        const { messages } = (await search.json()) as { messages: { ID: string }[] };
+        const first = messages[0];
+        if (!first) return undefined;
+        const msg = await page.request.get(`${MAILPIT_URL}/api/v1/message/${first.ID}`);
+        const { Text } = (await msg.json()) as { Text: string };
+        link = Text.match(/https?:\/\/\S+\/verify-email\?\S+/)?.[0];
+        return link;
+      },
+      { message: `confirmation email for ${email}`, timeout: 15_000 },
+    )
+    .toBeTruthy();
+  await page.goto(link!);
+}
+
 /** Sign up a fresh learner, onboard, and set the first concept as today's focus. */
 export async function signUpAndFocus(page: Page): Promise<{ email: string }> {
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -9,6 +38,7 @@ export async function signUpAndFocus(page: Page): Promise<{ email: string }> {
   await page.getByLabel("Password", { exact: true }).fill("Focus2026!");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
+  await confirmEmail(page, email);
   await expect(page).toHaveURL(/\/onboarding/);
   await page.getByRole("button", { name: "Become an AI Engineer" }).click();
   await page.getByRole("button", { name: "Generate my roadmap" }).click();
