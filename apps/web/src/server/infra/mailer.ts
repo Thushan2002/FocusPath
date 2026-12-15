@@ -10,6 +10,10 @@ export async function sendMail(to: string, subject: string, text: string, html?:
     host: env().SMTP_HOST,
     port: env().SMTP_PORT,
     secure: false,
+    // Fail fast instead of hanging for minutes when the SMTP server is slow or unreachable.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   });
   try {
     const info = await transport.sendMail({ from: env().SMTP_FROM, to, subject, text, html });
