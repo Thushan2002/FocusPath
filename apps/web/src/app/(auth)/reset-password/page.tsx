@@ -24,6 +24,7 @@ function ResetForm() {
     e.preventDefault();
     if (!token) return;
     setBusy(true);
+    setError(null);
     const { error } = await authClient.resetPassword({ newPassword: pw, token });
     setBusy(false);
     if (error) {
@@ -51,7 +52,7 @@ function ResetForm() {
       {error && <Alert>{error}</Alert>}
       <Field>
         <Label htmlFor="pw">New password</Label>
-        <PasswordInput id="pw" autoComplete="new-password" placeholder="At least 8 characters" value={pw} onChange={(e) => setPw(e.target.value)} aria-describedby="pwHint" />
+        <PasswordInput id="pw" autoComplete="new-password" placeholder="At least 8 characters" value={pw} onChange={(e) => setPw(e.target.value)} aria-describedby="pwHint" required minLength={8} maxLength={128} />
         <span id="pwHint" className="text-[13px] text-muted">
           {strength.label}
         </span>

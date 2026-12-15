@@ -13,7 +13,8 @@ export function proxy(req: NextRequest) {
 
   if (!hasSession && !isPublic && pathname !== "/") {
     const url = new URL(paths.login, req.url);
-    url.searchParams.set("next", pathname);
+    // Keep the query string (e.g. /roadmap/generating?id=…); safeNext still validates it.
+    url.searchParams.set("next", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
   return NextResponse.next();
