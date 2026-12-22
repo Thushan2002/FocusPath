@@ -12,7 +12,7 @@ export default async function OnboardingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-[clamp(16px,4vw,48px)] py-5">
-        <Logo />
+        <Logo theme="light" priority />
         <span className="text-sm text-muted">Step 1 of 2 · Your learning profile</span>
       </header>
       <main className="flex flex-1 justify-center px-[clamp(16px,4vw,48px)] py-[clamp(24px,5vw,64px)]">

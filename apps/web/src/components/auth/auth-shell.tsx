@@ -5,7 +5,7 @@ export function AuthShell({ panel, children }: { panel: React.ReactNode; childre
   return (
     <div className="flex min-h-screen flex-wrap bg-bg">
       <aside className="box-border flex flex-[1_1_420px] flex-col justify-between gap-10 bg-panel p-[clamp(24px,5vw,64px)] text-white">
-        <Logo size={34} inverted textClass="text-[19px]" />
+        <Logo theme="dark" layout="stacked" size={88} priority />
         <div className="flex max-w-[460px] flex-col gap-5">{panel}</div>
         <span className="text-[13px] text-panel-muted">Learn with focus. Build with confidence. Grow consistently.</span>
       </aside>

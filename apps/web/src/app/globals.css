@@ -13,6 +13,7 @@
   --color-panel-text: #cfe5e0;
   --color-panel-muted: #a9d3cb;
   --color-accent: #f5c08a; /* amber accent on dark panels */
+  --color-brand: #1aa86a; /* logo "Path" green; works on light and dark surfaces */
   --color-warning: #c2620e;
   --color-warning-ink: #8a4309;
   --color-warning-deep: #5c2d06;

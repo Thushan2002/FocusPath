@@ -33,7 +33,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
         className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-6 border-b border-line bg-surface px-4 py-6 min-[800px]:border-r min-[800px]:border-b-0"
       >
         <div className="px-2">
-          <Logo size={30} textClass="text-[17px]" />
+          <Logo theme="light" size={30} />
         </div>
         <div className="flex flex-wrap gap-0.5 min-[800px]:flex-col">
           {NAV.map(({ href, label, Icon }) => {
