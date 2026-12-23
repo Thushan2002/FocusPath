@@ -15,6 +15,13 @@
       "when": 1794126479853,
       "tag": "0001_enable_pgvector",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798030531013,
+      "tag": "0002_majestic_wild_pack",
+      "breakpoints": true
     }
   ]
 }

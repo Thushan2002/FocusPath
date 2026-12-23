@@ -18,6 +18,12 @@ export const users = pgTable("users", {
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
   image: text(),
+  /** Public @handle. Stored lowercased; null until the user picks one. */
+  username: text().unique(),
+  /** When `username` was last set; drives the change cooldown. */
+  usernameChangedAt: timestamp({ withTimezone: true }),
+  /** Opt-in for revision-reminder emails sent by the worker. */
+  revisionReminders: boolean().notNull().default(true),
   ...timestamps,
 });
 
