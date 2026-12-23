@@ -9,7 +9,7 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; deleted?: string; error?: string }> }) {
   const sp = await searchParams;
   if (await getSessionUser()) redirect(safeNext(sp.next));
   return (
@@ -29,6 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         google={googleEnabled()}
         next={safeNext(sp.next)}
         resetDone={sp.reset === "1"}
+        accountDeleted={sp.deleted === "1"}
         redirectError={authRedirectErrorMessage(sp.error)}
       />
     </AuthShell>

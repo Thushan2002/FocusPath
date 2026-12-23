@@ -14,11 +14,13 @@ export function LoginForm({
   google,
   next,
   resetDone,
+  accountDeleted = false,
   redirectError,
 }: {
   google: boolean;
   next: string;
   resetDone: boolean;
+  accountDeleted?: boolean;
   /** Message for an `?error=` code from an OAuth or email-verification redirect. */
   redirectError: string | null;
 }) {
@@ -60,6 +62,7 @@ export function LoginForm({
         <p className="m-0 text-[15px] text-muted">Continue your learning journey.</p>
       </div>
       {resetDone && !error && !message && <Alert tone="info">Your password was changed. Log in with the new one.</Alert>}
+      {accountDeleted && !error && !message && <Alert tone="info">Your account and all of its data have been deleted.</Alert>}
       {error === "credentials" && (
         <Alert>
           That email and password don&apos;t match. Try again or{" "}

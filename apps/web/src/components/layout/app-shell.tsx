@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FocusIcon, ProgressIcon, RoadmapIcon, TodayIcon } from "@/components/shared/icons";
+import { FocusIcon, ProgressIcon, RoadmapIcon, SettingsIcon, TodayIcon } from "@/components/shared/icons";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { paths } from "@/config/routes";
 import { authClient } from "@/lib/auth/auth-client";
@@ -14,10 +14,11 @@ const NAV = [
   { href: paths.roadmap, label: "Roadmap", Icon: RoadmapIcon },
   { href: paths.focusHome, label: "Focus", Icon: FocusIcon },
   { href: paths.progress, label: "Progress", Icon: ProgressIcon },
+  { href: paths.settings, label: "Settings", Icon: SettingsIcon },
 ];
 
 /** Sidebar + content. Below ~800px the sidebar stacks above the content (as in the design). */
-export function AppShell({ userName, children }: { userName: string; children: React.ReactNode }) {
+export function AppShell({ userName, username, children }: { userName: string; username: string | null; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -58,6 +59,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
         </div>
         <div className="mt-auto hidden flex-col gap-1 px-2 text-sm min-[800px]:flex">
           <span className="truncate font-semibold">{userName}</span>
+          {username && <span className="truncate text-[13px] text-muted">@{username}</span>}
           <button type="button" onClick={signOut} className="h-11 self-start text-left font-semibold text-primary-ink hover:underline">
             Log out
           </button>
