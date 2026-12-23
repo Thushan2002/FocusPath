@@ -10,6 +10,9 @@ export const paths = {
   focusHome: "/focus",
   progress: "/progress",
   onboarding: "/onboarding",
+  settings: "/settings",
+  /** Landing page of the account-deletion email; POSTs the token on an explicit click. */
+  deleteConfirm: "/settings/delete/confirm",
   roadmapGenerating: (roadmapId?: string) =>
     roadmapId ? `/roadmap/generating?id=${roadmapId}` : "/roadmap/generating",
   focus: (conceptId: string) => `/focus/${conceptId}`,

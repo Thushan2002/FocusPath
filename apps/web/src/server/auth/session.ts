@@ -9,12 +9,23 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
+  emailVerified: boolean;
+  username: string | null;
+  image: string | null;
 }
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const session = await auth().api.getSession({ headers: await headers() });
   if (!session) return null;
-  return { id: session.user.id, name: session.user.name, email: session.user.email };
+  const u = session.user;
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    emailVerified: u.emailVerified,
+    username: u.username ?? null,
+    image: u.image ?? null,
+  };
 });
 
 /** For server components/layouts: the signed-in user, or a redirect to /login. */
