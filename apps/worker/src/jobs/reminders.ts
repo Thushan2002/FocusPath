@@ -9,7 +9,15 @@ export async function sendDueReminders(db: Database, mailer: Mailer, now = new D
     .from(revisionItems)
     .innerJoin(users, eq(users.id, revisionItems.userId))
     .innerJoin(concepts, eq(concepts.id, revisionItems.conceptId))
-    .where(and(isNull(revisionItems.completedAt), isNull(revisionItems.remindedAt), lte(revisionItems.dueAt, now)))
+    .where(
+      and(
+        isNull(revisionItems.completedAt),
+        isNull(revisionItems.remindedAt),
+        lte(revisionItems.dueAt, now),
+        // Learners who turned reminders off in Settings get no email.
+        eq(users.revisionReminders, true),
+      ),
+    )
     .orderBy(asc(revisionItems.dueAt))
     .limit(500);
 
