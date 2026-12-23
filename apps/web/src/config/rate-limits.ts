@@ -8,3 +8,11 @@ export const AI_LIMITS = {
   hint: { window: 60, max: 10 },
   explanation: { window: 300, max: 10 },
 } satisfies Record<string, Rule>;
+
+/** Per-user limits for account-settings routes. */
+export const ACCOUNT_LIMITS = {
+  username: { window: 3600, max: 5 },
+  usernameCheck: { window: 60, max: 30 },
+  setPassword: { window: 3600, max: 5 },
+  export: { window: 86_400, max: 3 },
+} satisfies Record<string, Rule>;

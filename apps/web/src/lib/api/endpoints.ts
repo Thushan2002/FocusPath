@@ -1,6 +1,13 @@
-import type { FocusChoice, OnboardingInput, TestResult, TutorMode } from "@focuspath/shared";
+import type {
+  FocusChoice,
+  OnboardingInput,
+  ProfileUpdate,
+  TestResult,
+  TutorMode,
+} from "@focuspath/shared";
 import { api, keepAlive } from "./client";
 import type {
+  AccountOverview,
   AssessmentView,
   ConceptDetail,
   Created,
@@ -13,6 +20,7 @@ import type {
   SwitchCheck,
   TodayView,
   TutorMessageView,
+  UsernameAvailability,
 } from "./contracts";
 
 /**
@@ -34,6 +42,21 @@ export const endpoints = {
     status: (roadmapId: string) => api.get<RoadmapStatus>(`/roadmaps/${roadmapId}/status`),
     regenerate: (goalId: string) =>
       api.post<{ roadmapId: string }>(`/goals/${goalId}/roadmap/regenerate`),
+  },
+  account: {
+    get: () => api.get<AccountOverview>("/account"),
+    changeUsername: (username: string) =>
+      api.patch<AccountOverview>("/account/username", { username }),
+    usernameAvailability: (u: string, signal?: AbortSignal) =>
+      api.get<UsernameAvailability>("/account/username/availability", { params: { u }, signal }),
+    setNotifications: (revisionReminders: boolean) =>
+      api.patch<{ revisionReminders: boolean }>("/account/notifications", { revisionReminders }),
+    setPassword: (newPassword: string) => api.post("/account/password", { newPassword }),
+    /** Raw JSON download; the caller saves it as a file. */
+    export: () => api.get<Blob>("/account/export", { responseType: "blob" }),
+  },
+  profile: {
+    update: (patch: ProfileUpdate) => api.put("/profile", patch),
   },
   onboarding: {
     submit: (input: OnboardingInput) => api.post<{ roadmapId: string }>("/onboarding", input),

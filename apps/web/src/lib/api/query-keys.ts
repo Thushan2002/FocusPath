@@ -4,6 +4,7 @@
  */
 export const queryKeys = {
   today: ["today"] as const,
+  account: ["account"] as const,
   roadmap: ["roadmap"] as const,
   roadmapStatus: (roadmapId: string) => ["roadmap-status", roadmapId] as const,
   concepts: {

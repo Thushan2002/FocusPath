@@ -5,6 +5,7 @@
  * bundle. Client components import view types from here — never from `@/lib/dal/*` directly —
  * which keeps this file the one seam between the two sides.
  */
+export type { AccountOverview } from "@/server/dal/account";
 export type { AssessmentView, ResultsView } from "@/server/dal/assessment";
 export type { ExerciseView, HintsResult, SubmissionResult } from "@/server/dal/exercises";
 export type { ExplanationResult } from "@/server/dal/explanations";
@@ -24,4 +25,10 @@ export interface RoadmapStatus {
 
 export interface Created {
   id: string;
+}
+
+export interface UsernameAvailability {
+  username: string | null;
+  available: boolean;
+  reason?: string;
 }
