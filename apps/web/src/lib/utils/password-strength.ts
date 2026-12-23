@@ -11,7 +11,11 @@ const LABELS = [
   "Good",
   "Strong password",
 ];
-const COLORS = ["#C2620E", "#C2620E", "#B8860B", "#0D6E5F", "#0D6E5F"];
+// Theme tokens, so the meter follows light/dark.
+const W = "var(--color-warning)";
+const C = "var(--color-caution)";
+const P = "var(--color-primary)";
+const COLORS = [W, W, C, P, P];
 
 /** Same heuristic as the design's sign-up artboard. */
 export function passwordStrength(p: string): Strength {

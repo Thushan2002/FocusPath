@@ -92,7 +92,7 @@ export function SignUpForm({ google, redirectError }: { google: boolean; redirec
         <PasswordInput id="pw" autoComplete="new-password" placeholder="At least 8 characters" aria-describedby="pwHint" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={8} maxLength={128} />
         <div className="mt-1 grid grid-cols-4 gap-1" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-1 rounded-[2px]" style={{ background: i < strength.score ? strength.color : "#E3E6EB" }} />
+            <div key={i} className="h-1 rounded-[2px]" style={{ background: i < strength.score ? strength.color : "var(--color-line)" }} />
           ))}
         </div>
         <span id="pwHint" className="text-[13px] text-muted" aria-live="polite">

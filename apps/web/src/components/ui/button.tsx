@@ -11,7 +11,8 @@ export const buttonVariants = cva(
         outline: "border-[1.5px] border-field bg-surface text-ink hover:bg-bg",
         "outline-primary": "border-[1.5px] border-primary bg-surface text-primary-ink hover:bg-primary-tint",
         "outline-warning": "border-[1.5px] border-warning bg-surface text-warning-ink hover:bg-warning-soft",
-        white: "bg-white text-panel hover:bg-primary-soft",
+        // Sits on the dark brand panel in both themes, so its hover uses a panel token.
+        white: "bg-white text-panel hover:bg-panel-text",
         ghost: "bg-transparent text-ink-2 hover:bg-bg",
         link: "h-auto bg-transparent px-0 text-primary-ink underline-offset-4 hover:underline",
         muted: "bg-line text-muted",

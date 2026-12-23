@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "@/components/shared/icons";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { paths } from "@/config/routes";
 
@@ -64,6 +65,7 @@ export function FocusHeader({
         <Button variant="outline" className="rounded-lg text-ink-2" onClick={onSwitchTopic}>
           Switch topic
         </Button>
+        <ThemeToggle />
       </div>
     </header>
   );

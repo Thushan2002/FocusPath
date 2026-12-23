@@ -136,10 +136,10 @@ export function RoadmapScreen({ initial }: { initial: RoadmapView }) {
                   style={{
                     background:
                       pct === 100
-                        ? "#0D6E5F"
+                        ? "var(--color-primary)"
                         : isCurrent
-                          ? `linear-gradient(90deg, #0D6E5F ${pct}%, #A9D3CB ${pct}%)`
-                          : "#E3E6EB",
+                          ? `linear-gradient(90deg, var(--color-primary) ${pct}%, var(--color-primary-track) ${pct}%)`
+                          : "var(--color-line)",
                   }}
                 />
               );

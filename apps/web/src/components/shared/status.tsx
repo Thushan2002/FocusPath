@@ -15,9 +15,9 @@ const BADGE: Record<ConceptStatus, string> = {
 
 const DOT: Record<ConceptStatus, string> = {
   mastered: "bg-primary",
-  in_progress: "box-border border-[3px] border-warning bg-white",
-  up_next: "box-border border-2 border-subtle bg-white",
-  locked: "bg-[#D5D9E0]",
+  in_progress: "box-border border-[3px] border-warning bg-surface",
+  up_next: "box-border border-2 border-subtle bg-surface",
+  locked: "bg-locked",
 };
 
 export function StatusBadge({ status, className }: { status: ConceptStatus; className?: string }) {

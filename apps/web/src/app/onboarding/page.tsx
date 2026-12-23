@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/layout/logo";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { requireUser } from "@/server/auth/session";
 import { getProfile } from "@/server/dal/profile";
 import { OnboardingForm } from "./onboarding-form";
@@ -13,7 +14,10 @@ export default async function OnboardingPage() {
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-[clamp(16px,4vw,48px)] py-5">
         <Logo theme="light" priority />
-        <span className="text-sm text-muted">Step 1 of 2 · Your learning profile</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted">Step 1 of 2 · Your learning profile</span>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="flex flex-1 justify-center px-[clamp(16px,4vw,48px)] py-[clamp(24px,5vw,64px)]">
         <div className="flex w-full max-w-[1120px] flex-wrap items-start gap-8">

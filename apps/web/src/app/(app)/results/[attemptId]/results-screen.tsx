@@ -18,7 +18,7 @@ function Bar({ score, pass }: { score: number; pass: number }) {
     <div className="relative h-2.5 rounded-[5px] bg-line-soft">
       <div
         className="h-2.5 rounded-[5px]"
-        style={{ width: `${Math.max(2, score)}%`, background: weak ? "#C2620E" : "#0D6E5F" }}
+        style={{ width: `${Math.max(2, score)}%`, background: weak ? "var(--color-warning)" : "var(--color-primary)" }}
       />
       <div
         className="absolute -top-[3px] h-4 w-0.5 bg-muted"

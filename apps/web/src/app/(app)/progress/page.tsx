@@ -49,7 +49,7 @@ export default async function ProgressPage() {
                   </span>
                 </div>
                 <div className="relative h-2.5 rounded-[5px] bg-line-soft" aria-hidden="true">
-                  <div className="h-2.5 rounded-[5px]" style={{ width: `${c.mastery ?? 0}%`, background: (c.mastery ?? 0) < MASTERY.passMark ? "#C2620E" : "#0D6E5F" }} />
+                  <div className="h-2.5 rounded-[5px]" style={{ width: `${c.mastery ?? 0}%`, background: (c.mastery ?? 0) < MASTERY.passMark ? "var(--color-warning)" : "var(--color-primary)" }} />
                   <div className="absolute -top-[3px] h-4 w-0.5 bg-muted" style={{ left: `${MASTERY.passMark}%` }} />
                 </div>
               </div>

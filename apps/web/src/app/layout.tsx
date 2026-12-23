@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { InlineScript } from "@/lib/theme/inline-script";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/theme-store";
 import { Providers } from "@/providers/app-providers";
 import "./globals.css";
 
@@ -15,7 +17,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    // The init script sets data-theme on <html> before hydration, so React must accept the DOM.
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <InlineScript html={THEME_INIT_SCRIPT} />
+      </head>
       <body className="min-h-screen bg-bg font-sans text-ink antialiased">
         <Providers>{children}</Providers>
       </body>

@@ -16,7 +16,7 @@ const theme = EditorView.theme(
     ".cm-content": { fontFamily: "var(--font-mono)", lineHeight: "1.7", padding: "16px 0", caretColor: "#F5C08A" },
     ".cm-gutters": { backgroundColor: "#111A19", color: "#5E7A74", border: "none" },
     ".cm-activeLine": { backgroundColor: "#16231F" },
-    "&.cm-focused": { outline: "2px solid #0D6E5F", outlineOffset: "-2px" },
+    "&.cm-focused": { outline: "2px solid var(--color-primary)", outlineOffset: "-2px" },
     ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { backgroundColor: "#24564E !important" },
     ".cm-cursor": { borderLeftColor: "#F5C08A" },
   },

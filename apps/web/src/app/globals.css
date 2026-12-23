@@ -1,12 +1,21 @@
 @import "tailwindcss";
 
-/* FocusPath design tokens — from the design canvas (source of truth). */
+/* `dark:` utilities follow the app's theme toggle (data-theme on <html>), not only the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * FocusPath design tokens — from the design canvas (source of truth).
+ * These are the light values; the dark overrides live in `[data-theme="dark"]` below.
+ * Utilities read the variables (bg-surface -> var(--color-surface)), so the whole app
+ * re-themes by swapping variables, without re-rendering React.
+ */
 @theme {
   --color-primary: #0d6e5f;
   --color-primary-hover: #09584c;
   --color-primary-ink: #0b5e51; /* primary text on light backgrounds (AA) */
   --color-primary-soft: #e3f1ee;
   --color-primary-tint: #f0f7f5;
+  --color-primary-track: #a9d3cb; /* unfilled part of a primary progress bar */
   --color-panel: #0f3d36; /* dark panel */
   --color-panel-2: #174b43;
   --color-panel-3: #24564e;
@@ -20,6 +29,7 @@
   --color-warning-soft: #fbefe2;
   --color-knowledge: #24489a;
   --color-knowledge-soft: #e6eefb;
+  --color-caution: #b8860b; /* between warning and success, e.g. "okay" password */
   --color-ink: #14171f;
   --color-ink-2: #3d4350;
   --color-muted: #5a6170;
@@ -30,6 +40,7 @@
   --color-line-soft: #eef0f4;
   --color-field: #c9ced6;
   --color-chip: #f0f2f5;
+  --color-locked: #d5d9e0;
   --color-code-bg: #111a19;
   --color-code-bar: #182624;
   --color-code-line: #24302e;
@@ -48,6 +59,45 @@
   --radius-3xl: 20px;
 
   --spacing-touch: 44px;
+}
+
+/*
+ * Dark palette. Same token names, so components need no dark: variants.
+ * Panel, accent, brand and code tokens are already dark surfaces and stay as they are.
+ * Contrast: ink/muted on surface ≥ 7:1 / 6:1, white on primary ≈ 5:1, primary-ink on surface ≈ 8:1.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary: #0e7d6b;
+    --color-primary-hover: #11937e;
+    --color-primary-ink: #5cc9b4;
+    --color-primary-soft: #12302b;
+    --color-primary-tint: #132723;
+    --color-primary-track: #1f4a43;
+    --color-warning: #e0873a;
+    --color-warning-ink: #f0a868;
+    --color-warning-deep: #f7c79a;
+    --color-warning-soft: #33220f;
+    --color-knowledge: #8cabf0;
+    --color-knowledge-soft: #18233d;
+    --color-caution: #d4a73a;
+    --color-ink: #e6e9ef;
+    --color-ink-2: #c1c7d2;
+    --color-muted: #9aa3b2;
+    --color-subtle: #6e7787;
+    --color-bg: #0d1117;
+    --color-surface: #151b23;
+    --color-line: #2a313c;
+    --color-line-soft: #1d242d;
+    --color-field: #3d4552;
+    --color-chip: #1f2630;
+    --color-locked: #3a414c;
+  }
 }
 
 @layer base {

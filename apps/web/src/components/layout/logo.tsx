@@ -6,8 +6,8 @@ import logoMark from "@/assets/brand/logo-mark.png";
 
 /**
  * The surface the logo sits on, not the app's colour scheme:
- * - `light`: light backgrounds (surface, bg). Dark wordmark.
- * - `dark`: dark backgrounds (panel). Light wordmark.
+ * - `light`: app surfaces (surface, bg). The wordmark uses `ink`, so it follows the theme.
+ * - `dark`: always-dark backgrounds (panel). Light wordmark.
  */
 export type LogoTheme = "light" | "dark";
 

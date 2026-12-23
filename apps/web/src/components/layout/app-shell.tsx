@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FocusIcon, ProgressIcon, RoadmapIcon, TodayIcon } from "@/components/shared/icons";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { paths } from "@/config/routes";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils/cn";
@@ -32,8 +33,9 @@ export function AppShell({ userName, children }: { userName: string; children: R
         aria-label="Main"
         className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-6 border-b border-line bg-surface px-4 py-6 min-[800px]:border-r min-[800px]:border-b-0"
       >
-        <div className="px-2">
+        <div className="flex items-center justify-between gap-3 px-2">
           <Logo theme="light" size={30} />
+          <ThemeToggle />
         </div>
         <div className="flex flex-wrap gap-0.5 min-[800px]:flex-col">
           {NAV.map(({ href, label, Icon }) => {
