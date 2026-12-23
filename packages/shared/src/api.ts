@@ -1,18 +1,29 @@
 /** Request bodies accepted by apps/web route handlers. Every write is parsed with these. */
 import { z } from "zod";
 import { FOCUS_CHOICES, LEVELS, STRUGGLES, TARGET_MONTHS_OPTIONS, TUTOR_MODES } from "./enums";
+import {
+  isValidTimeZone,
+  normalizeUsername,
+  RESERVED_USERNAMES,
+  USERNAME_MAX,
+  USERNAME_MIN,
+  USERNAME_PATTERN,
+} from "./rules/account";
+
+const targetMonths = z
+  .number()
+  .int()
+  .refine((m) => (TARGET_MONTHS_OPTIONS as readonly number[]).includes(m), "3, 6 or 12 months");
+const timezone = z.string().min(1).max(64).refine(isValidTimeZone, "Unknown timezone");
 
 export const OnboardingInputSchema = z.object({
   goal: z.string().trim().min(3, "Tell us your goal").max(120),
   level: z.enum(LEVELS),
   priorKnowledge: z.string().trim().max(300).default(""),
   dailyMinutes: z.number().int().min(15).max(480),
-  targetMonths: z
-    .number()
-    .int()
-    .refine((m) => (TARGET_MONTHS_OPTIONS as readonly number[]).includes(m), "3, 6 or 12 months"),
+  targetMonths,
   struggle: z.enum(STRUGGLES),
-  timezone: z.string().min(1).max(64).default("UTC"),
+  timezone: timezone.default("UTC"),
 });
 export type OnboardingInput = z.infer<typeof OnboardingInputSchema>;
 
@@ -77,7 +88,33 @@ export const AttemptInputSchema = z.object({
 
 export const ProfileUpdateSchema = z.object({
   dailyMinutes: z.number().int().min(15).max(480).optional(),
-  targetMonths: z.number().int().optional(),
-  timezone: z.string().min(1).max(64).optional(),
+  targetMonths: targetMonths.optional(),
+  timezone: timezone.optional(),
 });
 export type ProfileUpdate = z.infer<typeof ProfileUpdateSchema>;
+
+/* ---- Account settings ---- */
+
+export const UsernameSchema = z
+  .string()
+  .transform(normalizeUsername)
+  .pipe(
+    z
+      .string()
+      .min(USERNAME_MIN, `At least ${USERNAME_MIN} characters`)
+      .max(USERNAME_MAX, `At most ${USERNAME_MAX} characters`)
+      .regex(
+        USERNAME_PATTERN,
+        "Use letters, numbers and underscores; start and end with a letter or number",
+      )
+      .refine((u) => !RESERVED_USERNAMES.has(u), "That username isn't available"),
+  );
+
+export const UsernameUpdateSchema = z.object({ username: UsernameSchema });
+
+export const DisplayNameSchema = z.string().trim().min(1, "Enter your name").max(60);
+
+export const NotificationPrefsSchema = z.object({ revisionReminders: z.boolean() });
+export type NotificationPrefs = z.infer<typeof NotificationPrefsSchema>;
+
+export const SetPasswordSchema = z.object({ newPassword: z.string().min(8).max(128) });

@@ -9,3 +9,4 @@ export * from "./rules/tasks";
 export * from "./rules/dates";
 export * from "./rules/hints";
 export * from "./rules/topics";
+export * from "./rules/account";
