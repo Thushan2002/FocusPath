@@ -248,7 +248,7 @@ export function ResultsScreen({ r }: { r: ResultsView }) {
                 variant="white"
                 className="h-12 rounded-lg text-[15px] font-bold"
                 onClick={() => action.mutate()}
-                disabled={action.isPending}
+                loading={action.isPending}
               >
                 {rec.kind === "revise"
                   ? "Start recall"

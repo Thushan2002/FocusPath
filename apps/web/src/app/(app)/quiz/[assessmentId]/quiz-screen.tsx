@@ -85,7 +85,7 @@ export function QuizScreen({ quiz }: { quiz: AssessmentView }) {
           <span className="text-sm text-muted" aria-live="polite">
             {answered} of {total} answered
           </span>
-          <Button type="submit" size="lg" disabled={answered < total || submit.isPending}>
+          <Button type="submit" size="lg" disabled={answered < total} loading={submit.isPending}>
             {submit.isPending ? "Scoring…" : "Submit answers"}
           </Button>
         </div>

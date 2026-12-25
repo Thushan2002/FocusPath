@@ -100,7 +100,7 @@ export function LoginForm({
         <input type="checkbox" checked={remember} onChange={() => setRemember((r) => !r)} className="m-0 h-5 w-5 accent-primary" />
         Keep me logged in on this device
       </label>
-      <Button type="submit" size="lg" disabled={busy} className="font-bold">
+      <Button type="submit" size="lg" loading={busy} className="font-bold">
         {busy ? "Logging in…" : "Log in"}
       </Button>
       <p className="m-0 text-center text-sm text-muted">

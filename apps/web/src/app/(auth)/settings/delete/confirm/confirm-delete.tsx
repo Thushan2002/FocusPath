@@ -36,7 +36,7 @@ export function ConfirmDelete({ token, email }: { token: string | null; email: s
       </p>
       {error && <Alert>{error}</Alert>}
       {token && (
-        <Button size="lg" variant="outline-warning" disabled={busy} onClick={confirm} className="font-bold">
+        <Button size="lg" variant="outline-warning" loading={busy} onClick={confirm} className="font-bold">
           {busy ? "Deleting…" : "Permanently delete my account"}
         </Button>
       )}

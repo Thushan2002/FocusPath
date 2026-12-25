@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { DAILY_MINUTES_OPTIONS, TARGET_MONTHS_OPTIONS } from "@focuspath/shared";
 import { Button } from "@/components/ui/button";
 import { Alert, Label } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { endpoints, queryKeys } from "@/lib/api";
 import type { AccountOverview } from "@/lib/api/contracts";
 import { getErrorMessage, isApiError } from "@/lib/errors";
@@ -104,7 +105,7 @@ export function LearningSection({ initial }: { initial: LearningPrefs }) {
       </div>
       {save.isError && <Alert>{getErrorMessage(save.error)}</Alert>}
       <div className="flex items-center gap-3">
-        <Button disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
+        <Button disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? "Saving…" : "Save preferences"}
         </Button>
         {done && !dirty && <SavedNote>Preferences saved</SavedNote>}
@@ -148,10 +149,18 @@ export function NotificationsSection({ account }: { account: AccountOverview }) 
           aria-labelledby="reminders-label"
           aria-describedby="reminders-desc"
           disabled={toggle.isPending}
+          aria-busy={toggle.isPending || undefined}
           onClick={() => toggle.mutate(!on)}
           className={cn("relative h-7 w-12 flex-none rounded-full transition-colors disabled:opacity-70", on ? "bg-primary" : "bg-locked")}
         >
-          <span className={cn("absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
+          <span
+            className={cn(
+              "absolute top-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform",
+              on && "translate-x-5",
+            )}
+          >
+            {toggle.isPending && <Spinner size="xs" className={on ? "text-primary" : "text-muted"} />}
+          </span>
         </button>
       </div>
       {toggle.isError && <Alert>{getErrorMessage(toggle.error)}</Alert>}
@@ -181,7 +190,7 @@ export function DataSection() {
             : getErrorMessage(download.error)}
         </Alert>
       )}
-      <Button variant="outline" className="self-start" disabled={download.isPending} onClick={() => download.mutate()}>
+      <Button variant="outline" className="self-start" loading={download.isPending} onClick={() => download.mutate()}>
         {download.isPending ? "Preparing…" : "Download my data"}
       </Button>
     </SettingsSection>

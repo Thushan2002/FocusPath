@@ -82,8 +82,8 @@ export function SwitchTopicDialog({
                 maxLength={120}
               />
             </Field>
-            <Button type="submit" size="lg" disabled={!topic.trim() || check.isPending}>
-              Continue
+            <Button type="submit" size="lg" disabled={!topic.trim()} loading={check.isPending}>
+              {check.isPending ? "Checking…" : "Continue"}
             </Button>
           </form>
         ) : (

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Alert, Field, Input, Label } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { endpoints, queryKeys } from "@/lib/api";
 import type { AccountOverview } from "@/lib/api/contracts";
@@ -75,7 +76,7 @@ function DisplayNameForm({ current }: { current: string }) {
       </Field>
       {save.isError && <Alert>{getErrorMessage(save.error)}</Alert>}
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={!parsed.success || parsed.data === current || save.isPending}>
+        <Button type="submit" disabled={!parsed.success || parsed.data === current} loading={save.isPending}>
           {save.isPending ? "Saving…" : "Save name"}
         </Button>
         {saved && <SavedNote>Name updated</SavedNote>}
@@ -130,7 +131,12 @@ function UsernameForm({ account }: { account: AccountOverview }) {
       hint = <span className="text-primary-ink">@{check.username} is available.</span>;
     }
   } else if (changed && availability.isFetching) {
-    hint = "Checking…";
+    hint = (
+      <span className="inline-flex items-center gap-1.5">
+        <Spinner size="xs" />
+        Checking…
+      </span>
+    );
   }
 
   return (
@@ -184,7 +190,7 @@ function UsernameForm({ account }: { account: AccountOverview }) {
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button onClick={() => save.mutate()} disabled={save.isPending}>
+            <Button onClick={() => save.mutate()} loading={save.isPending}>
               {save.isPending ? "Saving…" : "Confirm"}
             </Button>
           </div>

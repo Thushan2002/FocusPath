@@ -2,6 +2,7 @@
 
 import { MAX_HINT_LEVEL } from "@focuspath/shared";
 import { Alert } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { useRequestHint } from "@/hooks/focus/use-exercises";
 import type { ExerciseView } from "@/lib/api";
 
@@ -54,8 +55,10 @@ export function HintBox({
             hint.mutate({ code, lastError: error });
           }}
           disabled={hint.isPending}
-          className="h-10 rounded-md border-[1.5px] border-warning bg-surface text-[13px] font-semibold text-warning-ink hover:bg-warning-soft disabled:opacity-60"
+          aria-busy={hint.isPending || undefined}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border-[1.5px] border-warning bg-surface text-[13px] font-semibold text-warning-ink hover:bg-warning-soft disabled:opacity-60"
         >
+          {hint.isPending && <Spinner />}
           {hint.isPending ? "Thinking…" : hintButtonLabel(hints.length)}
         </button>
       )}

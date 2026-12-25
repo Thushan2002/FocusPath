@@ -203,7 +203,7 @@ export function OnboardingForm({ initial }: { initial: Initial | null }) {
           {goal || "Your goal"} · {levelLabel} · {minutesLabel} a day. We&apos;ll start with what
           you&apos;re missing, not what you already know.
         </p>
-        <Button type="submit" size="lg" disabled={goal.trim().length < 3 || submit.isPending}>
+        <Button type="submit" size="lg" disabled={goal.trim().length < 3} loading={submit.isPending}>
           {submit.isPending ? "Starting…" : "Generate my roadmap"}
           <ArrowRight />
         </Button>

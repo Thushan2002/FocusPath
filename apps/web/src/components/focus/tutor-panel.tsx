@@ -6,6 +6,7 @@ import { ChatMessage } from "@/components/focus/tutor/chat-message";
 import { HintBox } from "@/components/focus/tutor/hint-box";
 import { ArrowRight, Sparkle } from "@/components/shared/icons";
 import { Alert } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { useTutorChat } from "@/hooks/focus/use-tutor-chat";
 import type { ExerciseView } from "@/lib/api";
 
@@ -82,7 +83,12 @@ export const TutorPanel = forwardRef<
         {messages?.map((m) => (
           <ChatMessage key={m.id} message={m} onFollowup={ask} />
         ))}
-        {send.isPending && <span className="text-sm text-muted">Tutor is thinking…</span>}
+        {send.isPending && (
+          <span className="flex items-center gap-2 text-sm text-muted">
+            <Spinner size="sm" />
+            Tutor is thinking…
+          </span>
+        )}
         {send.error && <Alert>{send.error.message}</Alert>}
 
         {exercise && (
@@ -124,11 +130,12 @@ export const TutorPanel = forwardRef<
         />
         <button
           type="submit"
-          aria-label="Send"
+          aria-label={send.isPending ? "Sending" : "Send"}
+          aria-busy={send.isPending || undefined}
           disabled={send.isPending}
           className="flex h-11 w-11 items-center justify-center rounded-md bg-primary text-white disabled:opacity-60"
         >
-          <ArrowRight />
+          {send.isPending ? <Spinner size="lg" /> : <ArrowRight />}
         </button>
       </form>
     </aside>

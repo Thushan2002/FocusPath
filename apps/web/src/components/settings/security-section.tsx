@@ -99,7 +99,7 @@ function EmailRow({ account }: { account: AccountOverview }) {
                 <DialogClose asChild>
                   <Button variant="outline">Cancel</Button>
                 </DialogClose>
-                <Button type="submit" disabled={!valid || change.isPending}>
+                <Button type="submit" disabled={!valid} loading={change.isPending}>
                   {change.isPending ? "Sending…" : "Send confirmation"}
                 </Button>
               </div>
@@ -172,7 +172,7 @@ function ChangePasswordForm() {
       <NewPasswordFields pw={pw} setPw={setPw} confirm={confirm} setConfirm={setConfirm} />
       {change.isError && <Alert>{getErrorMessage(change.error)}</Alert>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!ready || change.isPending}>
+        <Button type="submit" disabled={!ready} loading={change.isPending}>
           {change.isPending ? "Updating…" : "Update password"}
         </Button>
         {saved && <SavedNote>Password updated. Other devices were signed out.</SavedNote>}
@@ -207,7 +207,7 @@ function SetPasswordForm() {
       </div>
       <NewPasswordFields pw={pw} setPw={setPw} confirm={confirm} setConfirm={setConfirm} />
       {set.isError && <Alert>{getErrorMessage(set.error)}</Alert>}
-      <Button type="submit" className="self-start" disabled={!ready || set.isPending}>
+      <Button type="submit" className="self-start" disabled={!ready} loading={set.isPending}>
         {set.isPending ? "Saving…" : "Set password"}
       </Button>
     </form>

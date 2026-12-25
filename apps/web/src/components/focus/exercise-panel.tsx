@@ -65,14 +65,15 @@ export function ExercisePanel({
         />
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
-        <Button onClick={() => void runner.run(code)} disabled={runner.running} className="px-5">
+        <Button onClick={() => void runner.run(code)} loading={runner.running} className="px-5">
           {runner.running ? "Running…" : "Run tests"}
         </Button>
         <Button
           variant="outline"
           className="px-5"
           onClick={() => submit.mutate({ code, results: results ?? [] })}
-          disabled={!results || stale || submit.isPending}
+          disabled={!results || stale}
+          loading={submit.isPending}
         >
           {submit.isPending ? "Submitting…" : "Submit solution"}
         </Button>

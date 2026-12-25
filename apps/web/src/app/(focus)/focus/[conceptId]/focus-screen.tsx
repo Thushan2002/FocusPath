@@ -9,6 +9,7 @@ import { ExplanationBox } from "@/components/focus/explanation-box";
 import { FocusHeader } from "@/components/focus/focus-header";
 import { SwitchTopicDialog } from "@/components/focus/switch-dialog";
 import { TutorPanel, type TutorPanelHandle } from "@/components/focus/tutor-panel";
+import { ExercisePanelLoading } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/field";
@@ -73,7 +74,7 @@ export function FocusScreen({ concept }: { concept: ConceptDetail }) {
               <Button
                 variant="outline-primary"
                 onClick={() => quiz.mutate()}
-                disabled={quiz.isPending}
+                loading={quiz.isPending}
               >
                 {quiz.isPending ? "Preparing quiz…" : "Take the concept quiz"}
               </Button>
@@ -81,11 +82,7 @@ export function FocusScreen({ concept }: { concept: ConceptDetail }) {
             {quiz.error && <Alert>{quiz.error.message}</Alert>}
           </Card>
 
-          {exercises.isPending && (
-            <Card className="text-[15px] text-muted" aria-live="polite">
-              Preparing exercises for {concept.title}…
-            </Card>
-          )}
+          {exercises.isPending && <ExercisePanelLoading conceptTitle={concept.title} />}
           {exercises.error && <Alert>{exercises.error.message}</Alert>}
           {ex && (
             <ExercisePanel

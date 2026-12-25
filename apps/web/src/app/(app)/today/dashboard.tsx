@@ -12,6 +12,7 @@ import {
 import { ArrowRight, Check, Flame } from "@/components/shared/icons";
 import { EvidenceTag } from "@/components/shared/status";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Alert } from "@/components/ui/field";
 import { paths } from "@/config/routes";
 import { endpoints, queryKeys, type TodayView } from "@/lib/api";
@@ -258,10 +259,15 @@ export function Dashboard({ initial }: { initial: TodayView }) {
                       key={task.id}
                       type="button"
                       disabled={busy}
+                      aria-busy={startQuiz.isPending || undefined}
                       onClick={() => startQuiz.mutate(t.focus!.conceptId)}
                       className={cn(rowClass, "text-left hover:bg-bg")}
                     >
-                      {indicator}
+                      {startQuiz.isPending ? (
+                        <Spinner size="lg" label="Preparing quiz" className="text-primary" />
+                      ) : (
+                        indicator
+                      )}
                       {text}
                       <EvidenceTag kind={task.evidenceKind as EvidenceKind} />
                     </button>
@@ -300,6 +306,7 @@ export function Dashboard({ initial }: { initial: TodayView }) {
                 className="rounded-md"
                 onClick={recAction}
                 disabled={busy}
+                loading={startRevision.isPending || setFocus.isPending}
               >
                 {recLabel}
               </Button>

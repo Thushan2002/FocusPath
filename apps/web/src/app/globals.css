@@ -41,6 +41,8 @@
   --color-field: #c9ced6;
   --color-chip: #f0f2f5;
   --color-locked: #d5d9e0;
+  --color-skeleton: #e9ecf0; /* placeholder block while content loads */
+  --color-skeleton-shine: #f7f8fa; /* the sweep that moves across it */
   --color-code-bg: #111a19;
   --color-code-bar: #182624;
   --color-code-line: #24302e;
@@ -97,6 +99,8 @@
     --color-field: #3d4552;
     --color-chip: #1f2630;
     --color-locked: #3a414c;
+    --color-skeleton: #1f262f;
+    --color-skeleton-shine: #2a323d;
   }
 }
 
@@ -124,4 +128,71 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/*
+ * Loading states. Two primitives, two jobs:
+ * - Spinner (components/ui/spinner.tsx): short, inline waits inside a control — a button, a hint.
+ * - Skeleton (components/ui/skeleton.tsx): a page or region whose content is on its way. It
+ *   mirrors the final layout so nothing jumps when the content arrives.
+ */
+@layer components {
+  /* The shine is a transformed pseudo-element, so the sweep stays on the compositor (no repaints). */
+  .skeleton {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--skeleton-base, var(--color-skeleton));
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--skeleton-shine, var(--color-skeleton-shine)) 50%,
+      transparent 100%
+    );
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+  /* Skeletons drawn on the dark brand panel, which keeps its colours in both themes. */
+  .skeleton-on-panel {
+    --skeleton-base: var(--color-panel-2);
+    --skeleton-shine: var(--color-panel-3);
+  }
+
+  /*
+   * Fades a loading state in after a short delay, so fast loads go straight to content
+   * instead of flashing a skeleton for one frame.
+   */
+  .loading-reveal {
+    animation: loading-reveal 240ms ease-out 120ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      display: none;
+    }
+    .loading-reveal {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes loading-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

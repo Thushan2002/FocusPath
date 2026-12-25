@@ -25,7 +25,7 @@ export function GoogleButton({
     <Button
       variant="outline"
       className="h-[50px] rounded-lg text-[15px]"
-      disabled={busy}
+      loading={busy}
       onClick={async () => {
         setBusy(true);
         const { error } = await authClient.signIn.social({
@@ -45,7 +45,7 @@ export function GoogleButton({
         }
       }}
     >
-      <GoogleIcon />
+      {!busy && <GoogleIcon />}
       Continue with Google
     </Button>
   );

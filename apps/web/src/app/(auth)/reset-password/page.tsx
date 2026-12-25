@@ -57,7 +57,7 @@ function ResetForm() {
           {strength.label}
         </span>
       </Field>
-      <Button type="submit" size="lg" disabled={busy || pw.length < 8} className="font-bold">
+      <Button type="submit" size="lg" disabled={pw.length < 8} loading={busy} className="font-bold">
         {busy ? "Saving…" : "Save new password"}
       </Button>
     </form>

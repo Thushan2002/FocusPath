@@ -105,7 +105,7 @@ export function SignUpForm({ google, redirectError }: { google: boolean; redirec
           I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>. My learning data stays private to me.
         </span>
       </label>
-      <Button type="submit" size="lg" variant={ok ? "primary" : "muted"} disabled={!ok || busy} className="font-bold">
+      <Button type="submit" size="lg" variant={ok ? "primary" : "muted"} disabled={!ok} loading={busy} className="font-bold">
         {busy ? "Creating account…" : "Create account"}
       </Button>
       <p className="m-0 text-center text-sm text-muted">

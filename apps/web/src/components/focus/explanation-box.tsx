@@ -42,7 +42,8 @@ export function ExplanationBox({
         <Button
           variant="outline-primary"
           onClick={() => check.mutate()}
-          disabled={text.trim().length < MIN_CHARS || check.isPending}
+          disabled={text.trim().length < MIN_CHARS}
+          loading={check.isPending}
         >
           {check.isPending ? "Checking…" : "Check my explanation"}
         </Button>

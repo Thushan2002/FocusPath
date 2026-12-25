@@ -7,6 +7,7 @@ import { useState } from "react";
 import { LEVEL_OPTIONS, formatMinutes } from "@focuspath/shared";
 import { Check } from "@/components/shared/icons";
 import { StatusBadge, StatusDot } from "@/components/shared/status";
+import { ConceptPanelLoading } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -93,8 +94,8 @@ export function RoadmapScreen({ initial }: { initial: RoadmapView }) {
             </DialogDescription>
             {regenerate.error && <Alert>{regenerate.error.message}</Alert>}
             <div className="flex flex-col gap-2">
-              <Button size="lg" onClick={() => regenerate.mutate()} disabled={regenerate.isPending}>
-                Regenerate this roadmap
+              <Button size="lg" onClick={() => regenerate.mutate()} loading={regenerate.isPending}>
+                {regenerate.isPending ? "Regenerating…" : "Regenerate this roadmap"}
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href={paths.onboarding}>Change my goal</Link>
@@ -238,10 +239,10 @@ export function RoadmapScreen({ initial }: { initial: RoadmapView }) {
           aria-label="Topic detail"
           className="flex min-w-0 flex-[1_1_340px] flex-col gap-5 rounded-2xl border border-line bg-surface p-6"
         >
-          {!detail.data ? (
-            <p className="m-0 text-sm text-muted">
-              {detail.isError ? "Couldn't load this concept." : "Loading concept…"}
-            </p>
+          {detail.isError && !detail.data ? (
+            <p className="m-0 text-sm text-muted">Couldn&apos;t load this concept.</p>
+          ) : !detail.data ? (
+            <ConceptPanelLoading />
           ) : (
             <ConceptPanel
               d={detail.data}
@@ -332,7 +333,8 @@ function ConceptPanel({
         size="lg"
         className="h-[50px] text-[15px]"
         onClick={onFocus}
-        disabled={pending || isFocus}
+        disabled={isFocus}
+        loading={pending}
       >
         {isFocus ? "Today's focus" : pending ? "Setting focus…" : "Set as today's focus"}
       </Button>

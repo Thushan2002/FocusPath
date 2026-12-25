@@ -101,7 +101,7 @@ export function DangerSection({ account }: { account: AccountOverview }) {
                 <DialogClose asChild>
                   <Button variant="outline">Cancel</Button>
                 </DialogClose>
-                <Button type="submit" variant="outline-warning" disabled={!ready || request.isPending}>
+                <Button type="submit" variant="outline-warning" disabled={!ready} loading={request.isPending}>
                   {request.isPending ? "Sending…" : "Email me a confirmation link"}
                 </Button>
               </div>

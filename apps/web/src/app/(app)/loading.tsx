@@ -1,5 +1,5 @@
-import { PageLoader } from "@/components/feedback/page-loader";
+import { PageSkeleton } from "@/components/skeletons";
 
 export default function AppLoading() {
-  return <PageLoader />;
+  return <PageSkeleton />;
 }

@@ -51,8 +51,8 @@ export function GeneratingView({ roadmapId }: { roadmapId: string }) {
             The AI service didn&apos;t produce a valid plan this time. Your answers are saved — try
             again.
           </Alert>
-          <Button size="lg" onClick={() => retry.mutate()} disabled={retry.isPending}>
-            Try again
+          <Button size="lg" onClick={() => retry.mutate()} loading={retry.isPending}>
+            {retry.isPending ? "Retrying…" : "Try again"}
           </Button>
         </>
       ) : (

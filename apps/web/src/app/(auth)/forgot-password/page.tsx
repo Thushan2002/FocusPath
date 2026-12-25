@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </Field>
-        <Button type="submit" size="lg" disabled={state === "busy" || !email.includes("@")} className="font-bold">
+        <Button type="submit" size="lg" disabled={!email.includes("@")} loading={state === "busy"} className="font-bold">
           {state === "busy" ? "Sending…" : "Send reset link"}
         </Button>
         <p className="m-0 text-center text-sm text-muted">
