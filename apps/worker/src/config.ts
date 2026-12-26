@@ -11,6 +11,7 @@ export interface WorkerConfig {
   healthPort: number;
   roadmapConcurrency: number;
   reminderEveryMs: number;
+  streakNudgeEveryMs: number;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -36,6 +37,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     healthPort: Number(env.WORKER_HEALTH_PORT ?? 8001),
     roadmapConcurrency: 2,
     reminderEveryMs: 15 * 60 * 1000,
+    // Hourly, so each timezone is checked soon after its evening starts.
+    streakNudgeEveryMs: 60 * 60 * 1000,
   };
 }
 

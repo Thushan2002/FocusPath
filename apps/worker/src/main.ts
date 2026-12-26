@@ -8,7 +8,12 @@ import { createAiClient } from "@focuspath/shared/ai-client";
 import { loadConfig, loadRootEnv } from "./config";
 import { startHealthServer } from "./health";
 import { createMailer } from "./mailer";
-import { startReminderWorker, startRoadmapWorker, type JobDeps } from "./queues";
+import {
+  startReminderWorker,
+  startRoadmapWorker,
+  startStreakNudgeWorker,
+  type JobDeps,
+} from "./queues";
 
 loadRootEnv();
 const cfg = loadConfig();
@@ -22,10 +27,13 @@ const deps: JobDeps = {
 };
 
 const roadmapWorker = startRoadmapWorker(deps, cfg);
-const reminders = await startReminderWorker(deps, cfg);
+const reminders = [
+  ...(await startReminderWorker(deps, cfg)),
+  ...(await startStreakNudgeWorker(deps, cfg)),
+];
 const health = startHealthServer(cfg.healthPort, () => roadmapWorker.isRunning());
 
-console.log("worker started: roadmap generation + revision reminders");
+console.log("worker started: roadmap generation + revision reminders + streak nudges");
 
 async function shutdown() {
   health.close();

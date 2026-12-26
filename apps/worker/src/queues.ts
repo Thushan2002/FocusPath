@@ -7,6 +7,7 @@ import type { AiClient } from "@focuspath/shared/ai-client";
 import type { WorkerConfig } from "./config";
 import { sendDueReminders } from "./jobs/reminders";
 import { generateRoadmap } from "./jobs/roadmap";
+import { sendStreakNudges } from "./jobs/streak-nudges";
 import type { Mailer } from "./mailer";
 
 /** Dependencies the job handlers need. Injected, so handlers never create their own clients. */
@@ -61,6 +62,21 @@ export async function startReminderWorker(deps: JobDeps, cfg: WorkerConfig): Pro
     async () => {
       const sent = await sendDueReminders(deps.db, deps.mailer);
       if (sent) console.log(`sent ${sent} revision reminder email(s)`);
+    },
+    { connection: deps.connection },
+  );
+  return [worker, queue];
+}
+
+/** Streak-saver emails: an hourly scan for learners whose evening it is after a missed day. */
+export async function startStreakNudgeWorker(deps: JobDeps, cfg: WorkerConfig): Promise<Closable[]> {
+  const queue = new Queue(QUEUES.streakNudges, { connection: deps.connection });
+  await queue.upsertJobScheduler("streak-nudges", { every: cfg.streakNudgeEveryMs }, { name: "scan" });
+  const worker = new Worker(
+    QUEUES.streakNudges,
+    async () => {
+      const sent = await sendStreakNudges(deps.db, deps.mailer);
+      if (sent) console.log(`sent ${sent} streak nudge email(s)`);
     },
     { connection: deps.connection },
   );
