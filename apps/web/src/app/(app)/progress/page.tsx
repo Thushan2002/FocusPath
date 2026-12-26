@@ -2,20 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MASTERY } from "@focuspath/shared";
+import { StreakHistory } from "@/components/progress/streak-history";
 import { StatusBadge } from "@/components/shared/status";
 import { paths } from "@/config/routes";
 import { requireUser } from "@/server/auth/session";
 import { latestAttemptIdsByConcept } from "@/server/dal/assessment";
+import { getStreakHistory } from "@/server/dal/engagement";
+import { getLearnerSettings } from "@/server/dal/profile";
 import { getRoadmapView } from "@/server/dal/roadmap";
 
 export const metadata: Metadata = { title: "Progress" };
 
-/** Mastery estimate per concept, with a link to the latest results for each. */
+/** Streak history, then the mastery estimate per concept with a link to the latest results. */
 export default async function ProgressPage() {
   const user = await requireUser();
   const view = await getRoadmapView(user.id);
   if (!view) redirect(paths.roadmapGenerating());
-  const latest = await latestAttemptIdsByConcept(user.id);
+  const [latest, settings] = await Promise.all([
+    latestAttemptIdsByConcept(user.id),
+    getLearnerSettings(user.id),
+  ]);
+  const streak = await getStreakHistory(user.id, settings.timezone);
 
   return (
     <>
@@ -26,6 +33,7 @@ export default async function ProgressPage() {
           {view.totals.mastered} of {view.totals.concepts} concepts above the {MASTERY.passMark}% line. Estimates, not grades.
         </p>
       </header>
+      <StreakHistory history={streak} />
       {view.modules.map((m) => (
         <section key={m.id} className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-6">
           <h2 className="m-0 text-lg font-bold">
