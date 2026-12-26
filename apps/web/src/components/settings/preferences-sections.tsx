@@ -114,16 +114,47 @@ export function LearningSection({ initial }: { initial: LearningPrefs }) {
   );
 }
 
+type NotificationKey = "revisionReminders" | "streakReminders";
+
 export function NotificationsSection({ account }: { account: AccountOverview }) {
+  return (
+    <SettingsSection id="notifications" title="Notifications">
+      <NotificationSwitch
+        account={account}
+        pref="revisionReminders"
+        label="Revision reminders"
+        description="One email when quick revisions are due, so you keep what you've learned."
+      />
+      <NotificationSwitch
+        account={account}
+        pref="streakReminders"
+        label="Streak reminders"
+        description="An evening email if you missed yesterday, so you never miss two days in a row."
+      />
+    </SettingsSection>
+  );
+}
+
+function NotificationSwitch({
+  account,
+  pref,
+  label,
+  description,
+}: {
+  account: AccountOverview;
+  pref: NotificationKey;
+  label: string;
+  description: string;
+}) {
   const qc = useQueryClient();
-  const on = account.revisionReminders;
+  const on = account[pref];
 
   const toggle = useMutation({
-    mutationFn: (next: boolean) => endpoints.account.setNotifications(next),
+    mutationFn: (next: boolean) => endpoints.account.setNotifications({ [pref]: next }),
     onMutate: async (next) => {
       await qc.cancelQueries({ queryKey: queryKeys.account });
       const prev = qc.getQueryData<AccountOverview>(queryKeys.account);
-      qc.setQueryData<AccountOverview>(queryKeys.account, (a) => (a ? { ...a, revisionReminders: next } : a));
+      qc.setQueryData<AccountOverview>(queryKeys.account, (a) => (a ? { ...a, [pref]: next } : a));
       return { prev };
     },
     onError: (_e, _next, ctx) => {
@@ -132,22 +163,22 @@ export function NotificationsSection({ account }: { account: AccountOverview }) 
   });
 
   return (
-    <SettingsSection id="notifications" title="Notifications">
+    <>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <span id="reminders-label" className="text-[15px] font-semibold">
-            Revision reminders
+          <span id={`${pref}-label`} className="text-[15px] font-semibold">
+            {label}
           </span>
-          <span id="reminders-desc" className="text-sm text-muted">
-            One email when quick revisions are due, so you keep what you&apos;ve learned.
+          <span id={`${pref}-desc`} className="text-sm text-muted">
+            {description}
           </span>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={on}
-          aria-labelledby="reminders-label"
-          aria-describedby="reminders-desc"
+          aria-labelledby={`${pref}-label`}
+          aria-describedby={`${pref}-desc`}
           disabled={toggle.isPending}
           aria-busy={toggle.isPending || undefined}
           onClick={() => toggle.mutate(!on)}
@@ -164,7 +195,7 @@ export function NotificationsSection({ account }: { account: AccountOverview }) 
         </button>
       </div>
       {toggle.isError && <Alert>{getErrorMessage(toggle.error)}</Alert>}
-    </SettingsSection>
+    </>
   );
 }
 

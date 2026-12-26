@@ -1,5 +1,6 @@
 import type {
   FocusChoice,
+  NotificationPrefs,
   OnboardingInput,
   ProfileUpdate,
   TestResult,
@@ -49,8 +50,8 @@ export const endpoints = {
       api.patch<AccountOverview>("/account/username", { username }),
     usernameAvailability: (u: string, signal?: AbortSignal) =>
       api.get<UsernameAvailability>("/account/username/availability", { params: { u }, signal }),
-    setNotifications: (revisionReminders: boolean) =>
-      api.patch<{ revisionReminders: boolean }>("/account/notifications", { revisionReminders }),
+    setNotifications: (prefs: NotificationPrefs) =>
+      api.patch<Required<NotificationPrefs>>("/account/notifications", prefs),
     setPassword: (newPassword: string) => api.post("/account/password", { newPassword }),
     /** Raw JSON download; the caller saves it as a file. */
     export: () => api.get<Blob>("/account/export", { responseType: "blob" }),
