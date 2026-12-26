@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, localDate, weekDates } from "./dates";
-import { applyEvidenceDay, visibleStreak } from "./streak";
+import { addDays, daysBetween, localDate, localHour, weekDates } from "./dates";
+import {
+  applyEvidenceDay,
+  calendarStrip,
+  shouldNudge,
+  streakStatus,
+  twoDayChain,
+  visibleStreak,
+} from "./streak";
 import { deriveConceptStatuses } from "./concept-status";
 import { formatMinutes, planDailyTasks } from "./tasks";
 import { levelForXp, levelProgress } from "./xp";
@@ -37,6 +44,48 @@ describe("streaks", () => {
     expect(visibleStreak(s, "2026-11-03")).toBe(6);
     expect(visibleStreak(s, "2026-11-04")).toBe(0);
   });
+  it("classifies today against the two-day rule", () => {
+    const at = (d: string | null) => ({ lastEvidenceDate: d });
+    expect(streakStatus(at(null), "2026-11-05")).toBe("lapsed");
+    expect(streakStatus(at("2026-11-05"), "2026-11-05")).toBe("done_today");
+    expect(streakStatus(at("2026-11-04"), "2026-11-05")).toBe("keep_going");
+    expect(streakStatus(at("2026-11-03"), "2026-11-05")).toBe("missed_one");
+    expect(streakStatus(at("2026-11-02"), "2026-11-05")).toBe("lapsed");
+    // across a month boundary
+    expect(streakStatus(at("2026-10-30"), "2026-11-01")).toBe("missed_one");
+  });
+  it("two-day chains survive single misses and break on double misses", () => {
+    expect(twoDayChain([], "2026-11-10")).toEqual({ current: 0, longest: 0 });
+    // 1, 3, 4 (one miss each) => 4-day chain, alive on the 6th, broken on the 7th
+    const days = ["2026-11-01", "2026-11-03", "2026-11-04"];
+    expect(twoDayChain(days, "2026-11-06")).toEqual({ current: 4, longest: 4 });
+    expect(twoDayChain(days, "2026-11-07")).toEqual({ current: 0, longest: 4 });
+    // a double miss splits runs
+    const split = ["2026-11-01", "2026-11-02", "2026-11-05", "2026-11-05"];
+    expect(twoDayChain(split, "2026-11-05")).toEqual({ current: 1, longest: 2 });
+    // future days are ignored
+    expect(twoDayChain(["2026-11-09"], "2026-11-05")).toEqual({ current: 0, longest: 0 });
+  });
+  it("nudges once, in the evening, on the day after a miss", () => {
+    const base = { enabled: true, lastEvidenceDate: "2026-11-03", nudgedOn: null };
+    expect(shouldNudge(base, "2026-11-05", 18)).toBe(true);
+    expect(shouldNudge(base, "2026-11-05", 17)).toBe(false);
+    expect(shouldNudge({ ...base, enabled: false }, "2026-11-05", 20)).toBe(false);
+    expect(shouldNudge({ ...base, nudgedOn: "2026-11-05" }, "2026-11-05", 20)).toBe(false);
+    expect(shouldNudge({ ...base, nudgedOn: "2026-11-04" }, "2026-11-05", 20)).toBe(true);
+    // worked yesterday, today, or lapsed long ago: no nudge
+    expect(shouldNudge({ ...base, lastEvidenceDate: "2026-11-04" }, "2026-11-05", 20)).toBe(false);
+    expect(shouldNudge({ ...base, lastEvidenceDate: "2026-11-05" }, "2026-11-05", 20)).toBe(false);
+    expect(shouldNudge({ ...base, lastEvidenceDate: "2026-11-01" }, "2026-11-05", 20)).toBe(false);
+  });
+  it("builds a calendar strip ending today", () => {
+    const strip = calendarStrip(["2026-11-04", "2026-10-01"], "2026-11-05", 3);
+    expect(strip).toEqual([
+      { date: "2026-11-03", active: false },
+      { date: "2026-11-04", active: true },
+      { date: "2026-11-05", active: false },
+    ]);
+  });
 });
 
 describe("dates", () => {
@@ -46,6 +95,9 @@ describe("dates", () => {
     // 23:30 UTC on Oct 31 is already Nov 1 in Colombo (+05:30)
     expect(localDate(new Date("2026-10-31T23:30:00Z"), "Asia/Colombo")).toBe("2026-11-01");
     expect(localDate(new Date("2026-10-31T23:30:00Z"), "Not/AZone")).toBe("2026-10-31");
+    expect(localHour(new Date("2026-10-31T13:00:00Z"), "Asia/Colombo")).toBe(18);
+    expect(localHour(new Date("2026-10-31T23:30:00Z"), "Asia/Colombo")).toBe(5);
+    expect(localHour(new Date("2026-10-31T23:30:00Z"), "Not/AZone")).toBe(23);
   });
   it("weeks start on Sunday", () => {
     const w = weekDates("2026-10-31"); // a Saturday

@@ -25,3 +25,13 @@ export function weekDates(isoDate: string): string[] {
   const start = addDays(isoDate, -dow);
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
+
+/** Hour of day (0–23) of an instant in the learner's timezone. */
+export function localHour(at: Date, timeZone: string): number {
+  try {
+    const h = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(at);
+    return Number(h);
+  } catch {
+    return at.getUTCHours();
+  }
+}
