@@ -127,7 +127,20 @@ export const streaks = pgTable("streaks", {
   current: integer().notNull().default(0),
   longest: integer().notNull().default(0),
   lastEvidenceDate: date({ mode: "string" }),
+  /** Local day the "don't miss two days" email was last sent, so it goes out at most once a day. */
+  nudgedOn: date({ mode: "string" }),
 });
+
+/** One row per learner-local day with meaningful evidence (the streak's history). */
+export const activityDays = pgTable(
+  "activity_days",
+  {
+    userId: userId(),
+    day: date({ mode: "string" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex().on(t.userId, t.day)],
+);
 
 export const achievements = pgTable("achievements", {
   id: id(),

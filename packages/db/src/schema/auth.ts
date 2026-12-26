@@ -24,6 +24,8 @@ export const users = pgTable("users", {
   usernameChangedAt: timestamp({ withTimezone: true }),
   /** Opt-in for revision-reminder emails sent by the worker. */
   revisionReminders: boolean().notNull().default(true),
+  /** Opt-in for the evening "don't miss two days" email after a missed day. */
+  streakReminders: boolean().notNull().default(true),
   ...timestamps,
 });
 
