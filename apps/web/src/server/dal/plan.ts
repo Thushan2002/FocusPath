@@ -17,7 +17,6 @@ import {
   levelProgress,
   localDate,
   planDailyTasks,
-  visibleStreak,
   weekDates,
   type TaskKind,
 } from "@focuspath/shared";
@@ -25,7 +24,7 @@ import { conflict, notFound } from "@/lib/errors";
 import { db } from "@/server/infra/db";
 import { dalLogger } from "@/server/logging";
 import { getCompletionCriteria } from "./concept";
-import { getStreak, totalXp } from "./engagement";
+import { getStreakHistory, totalXp } from "./engagement";
 import { ownedConcept } from "./ownership";
 import { getActiveGoal, requireProfile } from "./profile";
 import {
@@ -34,6 +33,7 @@ import {
   toRecommendationView,
 } from "./recommendations";
 import { loadRoadmapTree } from "./roadmap";
+import { listRevisions } from "./revisions";
 
 /** Daily plans: today's focus concept, its tasks, and the Today dashboard view. */
 
@@ -268,7 +268,7 @@ export async function getToday(userId: string, userName: string) {
   const [minutesByDay, xp, streak, stats] = await Promise.all([
     weeklyMinutes(userId, tz, week[0]!),
     totalXp(userId),
-    getStreak(userId),
+    getStreakHistory(userId, tz),
     weekStats(userId, tz, week[0]!),
   ]);
   let recommendation = await activeRecommendation(userId);
@@ -287,7 +287,14 @@ export async function getToday(userId: string, userName: string) {
     goal: goal && { id: goal.id, title: goal.title },
     focus,
     tasks,
-    streak: visibleStreak(streak, today),
+    streak: {
+      current: streak.current,
+      status: streak.status,
+      comeback:
+        streak.status === "missed_one"
+          ? await pickComeback(userId, focus?.conceptId ?? null, tasks)
+          : null,
+    },
     xp: { total: xp, ...levelProgress(xp) },
     week: week.map((d) => ({ date: d, minutes: minutesByDay.get(d) ?? 0, isToday: d === today })),
     weekTargetMinutes: profile.dailyMinutes * 7,
@@ -296,6 +303,43 @@ export async function getToday(userId: string, userName: string) {
   };
 }
 export type TodayView = Awaited<ReturnType<typeof getToday>>;
+
+/** The quickest thing that counts as evidence today: what "don't miss twice" asks for. */
+export type ComebackAction =
+  | { kind: "revision"; revisionItemId: string; title: string; minutes: number }
+  | { kind: "quiz" | "practice"; conceptId: string; title: string; minutes: number };
+
+/**
+ * After a missed day, offer one small evidence task instead of the whole plan. A due revision
+ * (a short recall quiz) wins over an unfinished task of the same or greater length.
+ */
+async function pickComeback(
+  userId: string,
+  focusConceptId: string | null,
+  tasks: { title: string; kind: string; evidenceKind: string; minutes: number; done: boolean }[],
+): Promise<ComebackAction | null> {
+  const now = Date.now();
+  const due = (await listRevisions(userId, 20))
+    .filter((r) => Date.parse(r.dueAt) <= now)
+    .sort((a, b) => a.minutes - b.minutes)[0];
+  const task = focusConceptId
+    ? tasks
+        .filter((x) => !x.done && x.evidenceKind !== "activity")
+        .sort((a, b) => a.minutes - b.minutes)[0]
+    : undefined;
+  if (due && (!task || due.minutes <= task.minutes)) {
+    return { kind: "revision", revisionItemId: due.id, title: due.title, minutes: due.minutes };
+  }
+  if (task && focusConceptId) {
+    return {
+      kind: task.kind === "assessment" ? "quiz" : "practice",
+      conceptId: focusConceptId,
+      title: task.title,
+      minutes: task.minutes,
+    };
+  }
+  return null;
+}
 
 async function weeklyMinutes(
   userId: string,

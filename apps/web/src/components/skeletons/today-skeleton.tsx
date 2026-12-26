@@ -19,6 +19,9 @@ export function TodaySkeleton() {
         }
       />
 
+      {/* Streak nudge line */}
+      <Skeleton className="h-5 w-[min(420px,85%)] rounded" />
+
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
           <div className="flex flex-col gap-5 rounded-3xl bg-panel p-7">

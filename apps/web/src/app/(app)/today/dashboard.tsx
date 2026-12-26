@@ -15,8 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Alert } from "@/components/ui/field";
 import { paths } from "@/config/routes";
-import { endpoints, queryKeys, type TodayView } from "@/lib/api";
+import { endpoints, queryKeys, type ComebackAction, type TodayView } from "@/lib/api";
 import { cn } from "@/lib/utils/cn";
+import { StreakNudge } from "./streak-nudge";
 import { WeekChart } from "./week-chart";
 
 function greeting() {
@@ -80,6 +81,12 @@ export function Dashboard({ initial }: { initial: TodayView }) {
     else if (rec.kind === "learn") router.push(`/focus/${rec.conceptId}`);
     else router.push("/roadmap");
   }
+  function comeback(action: ComebackAction) {
+    if (action.kind === "revision") startRevision.mutate(action.revisionItemId);
+    else if (action.kind === "quiz") startQuiz.mutate(action.conceptId);
+    else router.push(`/focus/${action.conceptId}`);
+  }
+  const streakAtRisk = t.streak.status === "missed_one";
   const recLabel =
     rec?.kind === "revise"
       ? `Start ${rec.estMinutes}-min recall`
@@ -112,10 +119,19 @@ export function Dashboard({ initial }: { initial: TodayView }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <div className="flex h-11 items-center gap-2 rounded-full bg-warning-soft px-3.5 text-sm font-semibold text-warning-ink">
-            <Flame />
-            {t.streak}-day streak
-          </div>
+          <Link
+            href="/progress#streak"
+            title={streakAtRisk ? "You missed yesterday: don't miss twice" : "Your streak history"}
+            className={cn(
+              "flex h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold no-underline",
+              streakAtRisk
+                ? "border border-warning bg-surface text-warning-ink"
+                : "bg-warning-soft text-warning-ink",
+            )}
+          >
+            <Flame className={t.streak.status === "done_today" ? undefined : "opacity-60"} />
+            {t.streak.current}-day streak
+          </Link>
           <div
             className="flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold"
             title={`${t.xp.next - t.xp.total} XP to level ${t.xp.level + 1}`}
@@ -127,6 +143,8 @@ export function Dashboard({ initial }: { initial: TodayView }) {
       </header>
 
       {actionError && <Alert>{actionError.message}</Alert>}
+
+      <StreakNudge streak={t.streak} busy={busy} onComeback={comeback} />
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
