@@ -19,13 +19,18 @@ import {
   revisionItems,
   roadmaps,
   streaks,
+  activityDays,
   studySessions,
   tutorMessages,
   userAchievements,
   users,
   xpEvents,
 } from "@focuspath/db";
-import { nextUsernameChangeAt, USERNAME_COOLDOWN_DAYS } from "@focuspath/shared";
+import {
+  nextUsernameChangeAt,
+  USERNAME_COOLDOWN_DAYS,
+  type NotificationPrefs,
+} from "@focuspath/shared";
 import { AppError, conflict, notFound } from "@/lib/errors";
 import { db } from "@/server/infra/db";
 
@@ -37,6 +42,7 @@ export interface AccountOverview {
   /** ISO time the username unlocks again; null when it can be changed now. */
   usernameLockedUntil: string | null;
   revisionReminders: boolean;
+  streakReminders: boolean;
   /** Has an email+password login (vs. only Google). Decides change vs. set password. */
   hasPassword: boolean;
   /** Linked sign-in methods, e.g. ["credential", "google"]. */
@@ -59,6 +65,7 @@ export async function getAccountOverview(userId: string): Promise<AccountOvervie
     username: u.username,
     usernameLockedUntil: nextUsernameChangeAt(u.usernameChangedAt)?.toISOString() ?? null,
     revisionReminders: u.revisionReminders,
+    streakReminders: u.streakReminders,
     hasPassword: providers.includes("credential"),
     providers,
     createdAt: u.createdAt.toISOString(),
@@ -113,9 +120,17 @@ export async function changeUsername(userId: string, username: string): Promise<
   return overview;
 }
 
-export async function setRevisionReminders(userId: string, enabled: boolean) {
-  await db().update(users).set({ revisionReminders: enabled }).where(eq(users.id, userId));
-  return { revisionReminders: enabled };
+export async function setNotificationPrefs(userId: string, prefs: NotificationPrefs) {
+  const set: Partial<Record<keyof NotificationPrefs, boolean>> = {};
+  if (prefs.revisionReminders !== undefined) set.revisionReminders = prefs.revisionReminders;
+  if (prefs.streakReminders !== undefined) set.streakReminders = prefs.streakReminders;
+  const [u] = await db()
+    .update(users)
+    .set(set)
+    .where(eq(users.id, userId))
+    .returning({ revisionReminders: users.revisionReminders, streakReminders: users.streakReminders });
+  if (!u) throw notFound("Account not found");
+  return u;
 }
 
 /**
@@ -135,6 +150,7 @@ export async function exportUserData(userId: string) {
           username: users.username,
           usernameChangedAt: users.usernameChangedAt,
           revisionReminders: users.revisionReminders,
+          streakReminders: users.streakReminders,
           image: users.image,
           createdAt: users.createdAt,
           updatedAt: users.updatedAt,
@@ -163,6 +179,7 @@ export async function exportUserData(userId: string) {
         recommendationRows,
         xpRows,
         streakRows,
+        activityDayRows,
         achievementRows,
         focusEventRows,
       ] = await Promise.all([
@@ -188,6 +205,7 @@ export async function exportUserData(userId: string) {
         tx.select().from(recommendations).where(mine(recommendations)),
         tx.select().from(xpEvents).where(mine(xpEvents)),
         tx.select().from(streaks).where(mine(streaks)),
+        tx.select().from(activityDays).where(mine(activityDays)),
         tx.select().from(userAchievements).where(mine(userAchievements)),
         tx.select().from(focusEvents).where(mine(focusEvents)),
       ]);
@@ -216,6 +234,7 @@ export async function exportUserData(userId: string) {
         recommendations: recommendationRows,
         xpEvents: xpRows,
         streak: streakRows[0] ?? null,
+        activityDays: activityDayRows,
         achievements: achievementRows,
         focusEvents: focusEventRows,
       };

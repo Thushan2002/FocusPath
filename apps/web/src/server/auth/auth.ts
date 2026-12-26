@@ -79,6 +79,7 @@ function createAuth() {
         username: { type: "string", required: false, input: false },
         usernameChangedAt: { type: "date", required: false, input: false },
         revisionReminders: { type: "boolean", required: false, input: false, defaultValue: true },
+        streakReminders: { type: "boolean", required: false, input: false, defaultValue: true },
       },
       // The current address approves the change; Better Auth then sends a verification link to
       // the new address (via sendVerificationEmail). Existing addresses get the same response.

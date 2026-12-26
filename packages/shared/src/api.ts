@@ -114,7 +114,11 @@ export const UsernameUpdateSchema = z.object({ username: UsernameSchema });
 
 export const DisplayNameSchema = z.string().trim().min(1, "Enter your name").max(60);
 
-export const NotificationPrefsSchema = z.object({ revisionReminders: z.boolean() });
+export const NotificationPrefsSchema = z
+  .object({ revisionReminders: z.boolean().optional(), streakReminders: z.boolean().optional() })
+  .refine((p) => p.revisionReminders !== undefined || p.streakReminders !== undefined, {
+    message: "Nothing to update",
+  });
 export type NotificationPrefs = z.infer<typeof NotificationPrefsSchema>;
 
 export const SetPasswordSchema = z.object({ newPassword: z.string().min(8).max(128) });
